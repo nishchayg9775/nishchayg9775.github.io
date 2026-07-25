@@ -5,3 +5,8 @@ __pycache__/
 *.pyc
 Thumbs.db
 .DS_Store
+
+# local tooling + working files
+.claude/
+portfolio-session-transcript.pdf
+scripts/__pycache__/

@@ -17,6 +17,13 @@
   // re-rendering on a resize would double-bind them. Declared here, not beside
   // the gallery, because the featured renderer runs long before that point.
   const COMPACT = window.matchMedia('(max-width: 1100px)').matches;
+  // The two tiers render different markup with listeners that have no teardown
+  // path, so crossing 1100px live (tablet rotation, window resize) cannot be
+  // re-rendered in place — reload once instead of showing broken markup.
+  window.matchMedia('(max-width: 1100px)').addEventListener('change', () => {
+    clearTimeout(window.__tierTimer);
+    window.__tierTimer = setTimeout(() => location.reload(), 250);
+  });
   const DATA = window.NG_DATA || { projects: [] };
 
   if (REDUCED) root.classList.add('no-motion');
@@ -42,6 +49,7 @@
   const syncThemeMeta = () => {
     const dark = root.dataset.theme === 'dark';
     themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    themeToggle.setAttribute('aria-pressed', String(!dark)); // pressed = light engaged
     const meta = doc.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = dark ? '#08080b' : '#eef1f6';
   };
@@ -59,11 +67,22 @@
     else apply();
   });
 
-  /* ---------------- Native scroll + GSAP ---------------- */
+  /* ---------------- Scroll engine: Lenis rides the GSAP ticker ----------------
+     One rAF owner (gsap.ticker). Touch scrolling stays native — Lenis smooths
+     wheel/trackpad only. Reduced motion ⇒ no Lenis at all. */
   gsap.registerPlugin(ScrollTrigger);
+  let lenis = null;
+  if (!REDUCED && typeof Lenis === 'function' && FINE_POINTER) {
+    lenis = new Lenis({ autoRaf: false, lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
   const scrollTo = target => {
     const el = typeof target === 'string' ? doc.querySelector(target) : target;
-    el && el.scrollIntoView({ behavior: 'auto' });
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { duration: 1.15, easing: t => 1 - Math.pow(1 - t, 4) });
+    else el.scrollIntoView({ behavior: 'auto' });
   };
   // reference-counted so nested lockers (preloader / menu / case) can't unlock each other
   let lockCount = 0;
@@ -71,6 +90,7 @@
     lockCount = Math.max(0, lockCount + (lock ? 1 : -1));
     const locked = lockCount > 0;
     doc.body.classList.toggle('is-locked', locked);
+    if (lenis) locked ? lenis.stop() : lenis.start();
   };
 
   // anchor navigation — move focus too (WCAG 2.4.1 / 2.4.3)
@@ -206,7 +226,8 @@
         gsap.to(el, { x: x * strength, y: y * strength * 0.7, duration: 0.4, ease: 'power2.out' });
       });
       el.addEventListener('mouseleave', () => {
-        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)' });
+        // expo settle, no elastic — bounce is off-thesis (MASTER.md)
+        gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'expo.out' });
       });
     });
   };
@@ -527,10 +548,13 @@
     if (location.search.includes('debug')) window.__ambient = ambientField;
   }
 
-  /* ---------------- Motion pause (WCAG 2.2.2) ---------------- */
+  /* ---------------- Motion pause (WCAG 2.2.2) ----------------
+     Every auto-playing movement must either consult `motionPaused` in its
+     own gate or register a resume hook here — no exceptions. */
   const motionToggle = doc.querySelector('[data-motion-toggle]');
   let marqueeTween = null;
   let motionPaused = false;
+  const motionResumeHooks = new Set();
   if (motionToggle) {
     if (REDUCED) motionToggle.hidden = true; // nothing auto-plays under reduced motion
     motionToggle.addEventListener('click', () => {
@@ -540,6 +564,7 @@
       motionToggle.setAttribute('aria-label', motionPaused ? 'Resume animations' : 'Pause animations');
       if (marqueeTween) motionPaused ? marqueeTween.pause() : marqueeTween.play();
       ambientField && ambientField.setPaused(motionPaused);
+      if (!motionPaused) motionResumeHooks.forEach(fn => fn());
     });
   }
 
@@ -572,6 +597,105 @@
     splitTargets.push(el);
   });
 
+  // char-level splitter for display type — keeps the original text readable
+  // to assistive tech (aria-label on the host, spans hidden from the tree)
+  doc.querySelectorAll('[data-split-chars]').forEach(el => {
+    const text = el.textContent;
+    el.setAttribute('aria-label', text.trim());
+    const holder = doc.createElement('span');
+    holder.setAttribute('aria-hidden', 'true');
+    holder.className = 'sc-row';
+    text.split('').forEach(ch => {
+      if (/\s/.test(ch)) { holder.appendChild(doc.createTextNode(' ')); return; }
+      const c = doc.createElement('span');
+      c.className = 'sc';
+      const ci = doc.createElement('span');
+      ci.className = 'sci';
+      ci.textContent = ch;
+      c.appendChild(ci);
+      holder.appendChild(c);
+    });
+    el.textContent = '';
+    el.appendChild(holder);
+  });
+
+  /* ---------------- Cinematic motion core — the MASTER.md grammar ----------------
+     Attribute API (no-ops under reduced motion; factories are idempotent):
+       [data-mask]         text mask reveal — .swi/.sci children rise from their clip
+       [data-curtain]      media curtain — clip-path retreats, inner image counter-scales
+       [data-drift]        block drifts up 26px + fades ("children" staggers the kids)
+       [data-draw]         hairline draws scaleX 0→1 from the left
+       [data-plane="±n"]   parallax plane at depth n — desktop fine-pointer only */
+  const CINE_EASE = 'power4.inOut';
+  const initCine = scope => {
+    if (REDUCED) return;
+    const ctx = scope || doc;
+
+    // Act openings — every .section-head speaks the same entrance language:
+    // index label drifts, split title rises from its mask, note follows.
+    ctx.querySelectorAll('.section-head').forEach(head => {
+      if (head.__cine) return; head.__cine = true;
+      const title = head.querySelector('.section-head__title');
+      const parts = title ? title.querySelectorAll('.swi') : [];
+      const rest = head.querySelectorAll('.section-head__index, .section-head__note, :scope > div > p, :scope > p');
+      const tl = gsap.timeline({ scrollTrigger: { trigger: head, start: 'top 85%', once: true } });
+      if (parts.length) tl.fromTo(parts, { yPercent: 115 }, { yPercent: 0, duration: 0.95, stagger: 0.03, ease: 'expo.out' }, 0);
+      else if (title) tl.fromTo(title, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out' }, 0);
+      if (rest.length) tl.fromTo(rest, { y: 18, autoAlpha: 0 }, {
+        y: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.07,
+        clearProps: 'transform,opacity,visibility'
+      }, 0.15);
+    });
+
+    ctx.querySelectorAll('[data-mask]').forEach(el => {
+      if (el.__cine) return; el.__cine = true;
+      const parts = el.querySelectorAll('.swi, .sci');
+      const targets = parts.length ? parts : [el];
+      gsap.fromTo(targets, { yPercent: 115 }, {
+        yPercent: 0, duration: 1.05, ease: 'expo.out',
+        stagger: parts.length > 14 ? 0.018 : 0.055,
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+      });
+    });
+
+    ctx.querySelectorAll('[data-curtain]').forEach(el => {
+      if (el.__cine) return; el.__cine = true;
+      const img = el.querySelector('img');
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 82%', once: true } });
+      tl.fromTo(el, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.1, ease: CINE_EASE }, 0);
+      if (img) tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: 1.35, ease: 'expo.out' }, 0.08);
+    });
+
+    ctx.querySelectorAll('[data-drift]').forEach(el => {
+      if (el.__cine) return; el.__cine = true;
+      const kids = el.getAttribute('data-drift') === 'children';
+      gsap.fromTo(kids ? [...el.children] : [el], { y: 26, autoAlpha: 0 }, {
+        y: 0, autoAlpha: 1, duration: 0.85, ease: 'expo.out', stagger: kids ? 0.055 : 0,
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        clearProps: 'transform,opacity,visibility'
+      });
+    });
+
+    ctx.querySelectorAll('[data-draw]').forEach(el => {
+      if (el.__cine) return; el.__cine = true;
+      gsap.fromTo(el, { scaleX: 0 }, {
+        scaleX: 1, duration: 0.95, ease: CINE_EASE,
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true }
+      });
+    });
+
+    if (FINE_POINTER && !COMPACT && !LOW_POWER) {
+      ctx.querySelectorAll('[data-plane]').forEach(el => {
+        if (el.__cine) return; el.__cine = true;
+        const depth = parseFloat(el.getAttribute('data-plane')) || 0;
+        gsap.fromTo(el, { y: depth * 46 }, {
+          y: depth * -46, ease: 'none',
+          scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.8 }
+        });
+      });
+    }
+  };
+
   /* ---------------- Data rendering ---------------- */
   const featuredList = doc.querySelector('[data-featured-list]');
   const projects = DATA.projects || [];
@@ -589,14 +713,26 @@
     let aboutStartX = 0;
     let aboutStartY = 0;
 
+    // Compact stacks every chapter visibly — hiding them from AT while they
+    // remain on screen was an audit defect. Only the desktop one-at-a-time
+    // view may use aria-hidden/inert.
+    const aboutStacked = COMPACT;
     const renderAbout = (nextIndex, moveFocus = false) => {
+      const prev = activeAbout;
       activeAbout = (nextIndex + aboutPanels.length) % aboutPanels.length;
       aboutPanels.forEach((panel, index) => {
         const isActive = index === activeAbout;
         panel.classList.toggle('is-active', isActive);
-        panel.setAttribute('aria-hidden', String(!isActive));
-        panel.inert = !isActive;
+        panel.setAttribute('aria-hidden', aboutStacked ? 'false' : String(!isActive));
+        panel.inert = aboutStacked ? false : !isActive;
       });
+      if (!REDUCED && !aboutStacked && prev !== activeAbout) {
+        const panel = aboutPanels[activeAbout];
+        gsap.fromTo(panel.querySelectorAll('.about-chapter__label, h3, p'),
+          { y: 22, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.65, ease: 'expo.out', stagger: 0.06,
+            overwrite: 'auto', clearProps: 'transform,opacity,visibility' });
+      }
       aboutTabs.forEach((tab, index) => {
         const isActive = index === activeAbout;
         tab.classList.toggle('is-active', isActive);
@@ -634,14 +770,40 @@
       }
     }, { passive: true });
     renderAbout(0);
+
+    /* Scroll-driven chapters (desktop): the dossier pins and scroll turns the
+       pages. Tabs and arrow keys still work — they jump the scroll position
+       to the matching zone inside the pin so the two inputs never fight. */
+    if (!REDUCED && !COMPACT && FINE_POINTER) {
+      const zones = aboutPanels.length;
+      const aboutPin = ScrollTrigger.create({
+        trigger: aboutDossier,
+        start: 'center center',
+        end: () => '+=' + Math.round(window.innerHeight * 0.85 * (zones - 1)),
+        pin: true,
+        anticipatePin: 1,
+        onUpdate: self => {
+          const i = Math.min(zones - 1, Math.floor(self.progress * zones));
+          if (i !== activeAbout) renderAbout(i);
+        }
+      });
+      const scrollToZone = index => {
+        const span = aboutPin.end - aboutPin.start;
+        const target = aboutPin.start + span * (index / zones) + span / (zones * 2);
+        if (lenis) lenis.scrollTo(target, { duration: 0.9, easing: t => 1 - Math.pow(1 - t, 4) });
+        else window.scrollTo(0, target);
+      };
+      aboutTabs.forEach((tab, index) => tab.addEventListener('click', () => scrollToZone(index)));
+    }
   }
 
   const imgTag = (src, alt, w, h, eager) =>
     `<img src="${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 
-  // Featured
+  // Featured — length guard: without it a missing data.js would throw here and
+  // kill everything below (gallery, lightbox, routing, preloader removal)
   const featured = projects.filter(p => p.featured);
-  if (featuredList) {
+  if (featuredList && featured.length) {
     const first = featured[0];
     featuredList.innerHTML = `
       <section class="featured-dossier" data-featured-dossier data-reveal aria-label="Selected case studies">
@@ -653,7 +815,7 @@
           </button>`).join('')}
         </div>
 
-        <div class="featured-dossier__board">
+        <div class="featured-dossier__board" data-drift="children">
           <aside class="featured-dossier__brief">
             <span class="mono-label" data-featured-index>Case 01 / ${String(featured.length).padStart(2, '0')}</span>
             <h3 data-featured-title>${esc(first.title)}</h3>
@@ -711,6 +873,18 @@
             ? 'Choose a case file · swipe or use the touchpad · open for the full problem-to-outcome story'
             : 'Choose a case file · swipe to browse · tap to open the full story'}</p>
         </footer>
+
+        ${projects.some(p => !p.featured) ? `
+        <nav class="featured-addendum" aria-label="More case studies on file" data-drift="children">
+          <span class="mono-label featured-addendum__label">Also on file — ${projects.filter(p => !p.featured).length} more studies</span>
+          <div class="featured-addendum__list">
+            ${projects.filter(p => !p.featured).map(p => `
+              <button class="featured-addendum__item" type="button" data-case-open="${esc(p.id)}" data-cursor-view="Open"
+                aria-label="Open case study: ${esc(p.title)}">
+                <span>${esc(p.client)}</span><small>${esc(p.categoryLabel)}</small><i aria-hidden="true">↗</i>
+              </button>`).join('')}
+          </div>
+        </nav>` : ''}
       </section>`;
 
     const featuredDossier = featuredList.querySelector('[data-featured-dossier]');
@@ -1057,14 +1231,25 @@
     let voiceStartX = 0;
     let voiceStartY = 0;
 
+    // Compact stacks every voice visibly — same audit defect as the About
+    // chapters: never aria-hide what remains on screen.
+    const voicesStacked = COMPACT;
     const renderVoice = (nextIndex, moveFocus = false) => {
+      const prev = activeVoice;
       activeVoice = (nextIndex + voicePanels.length) % voicePanels.length;
       voicePanels.forEach((panel, index) => {
         const isActive = index === activeVoice;
         panel.classList.toggle('is-active', isActive);
-        panel.setAttribute('aria-hidden', String(!isActive));
-        panel.inert = !isActive;
+        panel.setAttribute('aria-hidden', voicesStacked ? 'false' : String(!isActive));
+        panel.inert = voicesStacked ? false : !isActive;
       });
+      if (!REDUCED && !voicesStacked && prev !== activeVoice) {
+        const panel = voicePanels[activeVoice];
+        gsap.fromTo(panel.querySelectorAll('blockquote, figcaption, .voice__meta'),
+          { y: 20, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.6, ease: 'expo.out', stagger: 0.07,
+            overwrite: 'auto', clearProps: 'transform,opacity,visibility' });
+      }
       voiceTabs.forEach((tab, index) => {
         const isActive = index === activeVoice;
         tab.classList.toggle('is-active', isActive);
@@ -1149,6 +1334,11 @@
       </div>`;
   };
 
+  // in-case ScrollTriggers must die before the panel re-renders or closes,
+  // or every open leaks a trigger bound to detached DOM
+  let caseFX = [];
+  const killCaseFX = () => { caseFX.forEach(t => t && t.kill()); caseFX = []; };
+
   const openCase = id => {
     const p = projects.find(x => x.id === id);
     if (!p) return;
@@ -1156,6 +1346,7 @@
     closeMenu();
     const wasOpen = caseRootEl.classList.contains('is-open');
     if (!wasOpen) lastFocus = doc.activeElement; // capture BEFORE any DOM mutation
+    killCaseFX();
     caseContent.innerHTML = caseHTML(p);
     caseScroll.scrollTop = 0;
     caseRootEl.classList.add('is-open');
@@ -1168,14 +1359,36 @@
     }
     caseRootEl.querySelector('.case__close').focus({ preventScroll: true });
     if (!REDUCED) {
-      gsap.fromTo(caseContent.children, { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, delay: 0.25, ease: 'power3.out', clearProps: 'all' });
+      /* Directed opening: the hero image is a curtain, everything editorial
+         follows it in one staggered breath. */
+      const heroFrame = caseContent.querySelector('.case-hero');
+      const heroImg = heroFrame && heroFrame.querySelector('img');
+      const rest = [...caseContent.children].filter(el => el !== heroFrame);
+      const tl = gsap.timeline({ delay: 0.18 });
+      if (heroFrame) {
+        tl.fromTo(heroFrame, { clipPath: 'inset(0 0 100% 0)' },
+          { clipPath: 'inset(0 0 0% 0)', duration: 1.0, ease: 'power4.inOut', clearProps: 'clipPath' }, 0);
+        if (heroImg) tl.fromTo(heroImg, { scale: 1.14 },
+          { scale: 1, duration: 1.3, ease: 'expo.out', clearProps: 'transform' }, 0.1);
+      }
+      tl.fromTo(rest, { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out', clearProps: 'all' }, 0.28);
+      /* The panel is its own scroller — gallery figures reveal as you read. */
+      caseContent.querySelectorAll('.case-gallery figure').forEach(fig => {
+        const tween = gsap.fromTo(fig, { opacity: 0, y: 34 }, {
+          opacity: 1, y: 0, duration: 0.8, ease: 'expo.out',
+          scrollTrigger: { trigger: fig, scroller: caseScroll, start: 'top 94%', once: true }
+        });
+        caseFX.push(tween.scrollTrigger);
+      });
+      ScrollTrigger.refresh();
     }
     pushDeepLink('#case/' + encodeURIComponent(id));
   };
   const closeCase = () => {
     if (!caseRootEl.classList.contains('is-open')) return;
     SFX.close();
+    killCaseFX();
     caseRootEl.classList.remove('is-open');
     caseRootEl.inert = true;
     caseRootEl.setAttribute('aria-hidden', 'true');
@@ -1396,6 +1609,9 @@
   const galCatLabel = Object.fromEntries(GAL.categories);
   const galList = GAL.items; // lightbox order = rail order (category-major)
 
+  // NOTE: this renderer (and its .g-card CSS) looks unused because all nine
+  // current categories have dedicated showcases — it is the live fallback for
+  // any category added to the Portfolio tree later. Do not delete as "dead".
   const galCardHTML = it => {
     // rails use the small thumb (~800px); the lightbox keeps full resolution.
     // 583 full-res JPEGs decoding mid-scroll was a major source of wheel lag.
@@ -2134,6 +2350,10 @@
         </div>`;
     }).join('');
 
+    // every rail speaks the entrance grammar; arm it on the injected DOM
+    railsWrap.querySelectorAll('.rail, .shelf').forEach(r => r.setAttribute('data-drift', ''));
+    initCine(railsWrap);
+
     // Compact renders shelves, so none of the nine stage engines below have a
     // DOM to bind to. Returning here keeps them from running at all rather than
     // relying on nine separate null guards.
@@ -2502,9 +2722,13 @@
 
       const startAiAuto = () => {
         stopAiAuto();
-        if (REDUCED || !inView || hoverPaused || focusPaused || document.hidden) return;
-        autoTimer = window.setInterval(() => renderAiFlow(active + 1), AUTO_DELAY);
+        if (REDUCED || motionPaused || !inView || hoverPaused || focusPaused || document.hidden) return;
+        autoTimer = window.setInterval(() => {
+          if (motionPaused) return; // pause toggle wins mid-flight
+          renderAiFlow(active + 1);
+        }, AUTO_DELAY);
       };
+      motionResumeHooks.add(startAiAuto);
 
       const restartAiAutoSoon = () => {
         stopAiAuto();
@@ -3157,7 +3381,7 @@
         if (!autoLast) autoLast = now;
         const delta = Math.min(now - autoLast, 64);
         autoLast = now;
-        if (!autoInteracting) {
+        if (!autoInteracting && !motionPaused) {
           markAuto(true);
           const actual = autoTrack.scrollLeft;
           // Preserve sub-pixel movement between frames, but resync after an
@@ -3387,14 +3611,22 @@
     lbIndex = (i + lbFlat.length) % lbFlat.length;
     const en = lbFlat[lbIndex];
     lbRoot.classList.add('is-loading');
-    lbImg.onload = () => lbRoot.classList.remove('is-loading');
+    lbImg.onload = () => {
+      lbRoot.classList.remove('is-loading');
+      if (!REDUCED) gsap.fromTo(lbImg, { autoAlpha: 0.001, scale: 0.985 },
+        { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power3.out', clearProps: 'transform,opacity,visibility' });
+    };
+    lbImg.onerror = () => { // never strand the viewer in a loading state on a 404
+      lbRoot.classList.remove('is-loading');
+      lbMeta.textContent = 'This frame failed to load — use → for the next one';
+    };
     lbImg.src = encodeURI(en.src);
     lbImg.alt = `${en.title} — ${en.cat}${en.pageCount > 1 ? ` (page ${en.page} of ${en.pageCount})` : ''}`;
     lbTitle.textContent = en.title;
     lbMeta.textContent = en.cat + (en.pageCount > 1 ? ` · Page ${en.page}/${en.pageCount}` : '');
     lbCount.textContent = `${lbIndex + 1} / ${lbFlat.length}`;
     lbPreload(lbIndex + 1);
-    lbPreload(lbIndex - 1);
+    if (!LOW_POWER) lbPreload(lbIndex - 1); // constrained devices: forward only
     // keep the shareable URL pointed at whatever is on screen
     if (lbRoot.classList.contains('is-open') && /^#g\//.test(location.hash)) {
       history.replaceState(null, '', '#g/' + encodeURIComponent(en.id));
@@ -3402,6 +3634,8 @@
   };
 
   const openLb = id => {
+    // popstate + hashchange can both fire for one navigation — don't re-enter
+    if (lbRoot.classList.contains('is-open') && lbFlat[lbIndex] && lbFlat[lbIndex].id === id) return;
     initGallery();
     const seed = galList.find(it => it.id === id);
     lbBuildFlat(COMPACT && seed ? seed.cat : null);
@@ -3415,6 +3649,10 @@
     lbRoot.classList.add('is-open');
     lbRoot.inert = false;
     lbRoot.setAttribute('aria-hidden', 'false');
+    if (!REDUCED) {
+      gsap.fromTo('.lb__stage', { scale: 0.955, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.5, ease: 'expo.out', clearProps: 'transform,opacity,visibility' });
+    }
     header.inert = true;
     setBackgroundInert(true);
     lockScroll(true);
@@ -3493,6 +3731,8 @@
     routing = false;
   };
   window.addEventListener('popstate', routeHash);
+  // in-page hash edits (URL bar, future #g/ links) fire hashchange, not popstate
+  window.addEventListener('hashchange', routeHash);
   if (DEEP_RE.test(location.hash)) routeHash();
 
   /* ---------------- Marquee ---------------- */
@@ -3522,6 +3762,57 @@
         onUpdate: () => { el.childNodes[0].nodeValue = Math.round(obj.v); }
       });
     });
+
+    /* Reading progress — the one always-on live element in the chrome */
+    const progressBar = doc.querySelector('[data-scroll-progress]');
+    if (progressBar) {
+      gsap.fromTo(progressBar, { scaleX: 0 }, {
+        scaleX: 1, ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: 0.3, invalidateOnRefresh: true }
+      });
+    }
+
+    /* Hero exit — the camera pulls away: planes leave at different rates */
+    const hero = doc.querySelector('[data-hero]');
+    if (hero) {
+      const heroScrub = gsap.timeline({
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 25%', scrub: 0.9 }
+      });
+      heroScrub
+        .to('.s-hero__title', { yPercent: -14, ease: 'none' }, 0)
+        .to('[data-hero-meta]', { yPercent: -32, autoAlpha: 0, ease: 'none' }, 0)
+        .to('.s-hero__foot', { yPercent: -22, autoAlpha: 0.15, ease: 'none' }, 0)
+        .to('[data-hero-bottom]', { autoAlpha: 0, ease: 'none' }, 0);
+      if (FINE_POINTER && !LOW_POWER) {
+        heroScrub.to('.s-hero__title', { filter: 'blur(5px)', ease: 'none' }, 0.45);
+      }
+      // the scroll cue has one job; it dies the moment scrolling starts
+      ScrollTrigger.create({
+        start: 8, once: true,
+        onEnter: () => gsap.to('.s-hero__scroll', { autoAlpha: 0, duration: 0.4, ease: 'power2.out' })
+      });
+
+      // pointer parallax — decorative chips drift on three depth planes
+      if (FINE_POINTER && !LOW_POWER) {
+        const layers = [
+          ['.s-hero__chip--photo', 18], ['.s-hero__chip--ring', 30], ['.s-hero__chip--green', 24],
+          ['.s-hero__bubble', 13], ['.s-hero__dotfield', 9], ['.s-hero__chip--grad', 26]
+        ].map(([sel, depth]) => {
+          const el = hero.querySelector(sel);
+          return el ? {
+            depth,
+            xTo: gsap.quickTo(el, 'x', { duration: 0.8, ease: 'power3.out' }),
+            yTo: gsap.quickTo(el, 'y', { duration: 0.8, ease: 'power3.out' })
+          } : null;
+        }).filter(Boolean);
+        hero.addEventListener('pointermove', e => {
+          if (motionPaused) return;
+          const nx = e.clientX / window.innerWidth - 0.5;
+          const ny = e.clientY / window.innerHeight - 0.5;
+          layers.forEach(l => { l.xTo(nx * l.depth); l.yTo(ny * l.depth); });
+        }, { passive: true });
+      }
+    }
 
     // (feature images show at natural aspect ratio — no parallax crop headroom)
     const aboutImg = doc.querySelector('.s-about__portrait-frame img');
@@ -3563,9 +3854,15 @@
   const heroIntro = () => {
     initMagnetic();
     if (REDUCED) { initScrollFX(); return; }
+    initCine(); // arm section entrances while the hero plays its cold open
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+    const accentChars = doc.querySelectorAll('[data-hero-accent] .sci');
     tl.fromTo('[data-hero-line]', { yPercent: 115 }, { yPercent: 0, duration: 1.15, stagger: 0.12 }, 0)
-      .fromTo('[data-hero-accent]', { yPercent: 90, opacity: 0, rotate: 4 }, { yPercent: 0, opacity: 1, rotate: 0, duration: 1.2 }, 0.35)
+      .fromTo('[data-hero-accent]', { yPercent: 26, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.15 }, 0.35);
+    if (accentChars.length) {
+      tl.fromTo(accentChars, { yPercent: 118 }, { yPercent: 0, duration: 0.9, stagger: 0.035, ease: 'expo.out' }, 0.45);
+    }
+    tl
       .fromTo('[data-hero-meta] > *', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.5)
       .fromTo('[data-hero-sub]', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8 }, 0.65)
       .fromTo('[data-hero-cta] > *', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09 }, 0.75)

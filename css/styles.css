@@ -57,7 +57,7 @@
 
   /* Category-wise typography system. Component selectors consume these
      shared roles instead of inventing local scales. */
-  --type-h1-size: clamp(1.85rem, min(7.3vw, 8.7vh), 7.1rem);
+  --type-h1-size: clamp(1.85rem, min(7.3vw, 8.7vh), 7.8rem); /* editorial display pushes larger on wide viewports */
   --type-h2-size: clamp(2rem, 5.05vw, 4.65rem);
   --type-h3-size: clamp(1.85rem, 3.5vw, 3.35rem);
   --type-editorial-size: clamp(1.7rem, 3.65vw, 3.4rem);
@@ -66,9 +66,10 @@
   --type-card-title-size: clamp(.78rem, .9vw, .875rem);
   --type-lead-size: clamp(.95rem, 1.12vw, 1.0625rem);
   --type-body-size: clamp(.8125rem, .86vw, .9rem);
-  --type-support-size: clamp(.72rem, .76vw, .8rem);
-  --type-caption-size: clamp(.64rem, .68vw, .72rem);
-  --type-label-size: clamp(.56rem, .6vw, .625rem);
+  /* legibility floors: support ≥ 12px, caption ≥ 11px, label ≥ 10px (MASTER.md) */
+  --type-support-size: clamp(.75rem, .8vw, .84rem);
+  --type-caption-size: clamp(.6875rem, .74vw, .78rem);
+  --type-label-size: clamp(.625rem, .66vw, .6875rem);
   --type-button-size: clamp(.8rem, .84vw, .875rem);
   --type-nav-size: clamp(.82rem, .88vw, .925rem);
   --type-menu-size: clamp(2.2rem, 9vw, 4rem);
@@ -104,7 +105,11 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cine: cubic-bezier(0.65, 0.05, 0, 1); /* masks, curtains, camera moves */
+  --dur-fast: 0.28s;
   --dur: 0.55s;
+  --dur-slow: 0.9s;
+  --dur-cine: 1.25s;
 
   --z-glow: 1;
   --z-content: 2;
@@ -201,7 +206,8 @@ strong { font-weight: 640; }
 .skip-link:focus { top: 16px; }
 
 .container { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
-.section { position: relative; z-index: var(--z-content); padding-block: clamp(56px, 8.5vh, 104px); }
+/* acts breathe: vast air between them, density within (MASTER.md) */
+.section { position: relative; z-index: var(--z-content); padding-block: clamp(72px, 12vh, 150px); }
 
 /* subtle scrollbar */
 ::-webkit-scrollbar { width: 10px; }
@@ -596,6 +602,15 @@ body:has(.menu.is-open) .header {
 .sw { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.18em; margin-bottom: -0.18em; }
 .swi { display: inline-block; will-change: transform; }
 html.no-motion .swi { transform: none !important; }
+/* char-split rows (display type) */
+.sc-row { display: inline; }
+.sc { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.sci { display: inline-block; }
+html.no-motion .sci { transform: none !important; }
+/* cinematic grammar hosts */
+[data-curtain] { overflow: clip; }
+[data-curtain] img { transform-origin: center center; }
+[data-draw] { transform-origin: left center; }
 
 /* ---------- About ---------- */
 .s-about {
@@ -4308,6 +4323,22 @@ html.no-motion .swi { transform: none !important; }
 html.sfx-off .sound-toggle__wave { display: none; }
 html.sfx-off .sound-toggle__mute { display: block; }
 
+/* Motion pause (WCAG 2.2.2) — mirrors the sound toggle */
+.motion-toggle {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-2); border: 1px solid var(--line-strong);
+  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+}
+.motion-toggle:hover { color: var(--text); border-color: var(--text-2); }
+.motion-toggle__play { display: none; }
+html.motion-paused .motion-toggle__pause { display: none; }
+html.motion-paused .motion-toggle__play { display: block; }
+/* any purely-decorative CSS animation stops with the toggle */
+html.motion-paused .chip__dot,
+html.motion-paused .s-hero__scroll-line,
+html.motion-paused .grain { animation-play-state: paused !important; }
+
 /* ---------- Archive lightbox ---------- */
 .lb { position: fixed; inset: 0; z-index: var(--z-case); visibility: hidden; }
 .lb.is-open { visibility: visible; }
@@ -6116,6 +6147,16 @@ html.no-motion [data-reveal] { opacity: 1; transform: none; }
   font-weight: var(--type-weight-button);
   line-height: 1.25;
   letter-spacing: .005em;
+}
+/* size-modified CTAs keep their scale — the contract must not shrink
+   the primary conversion buttons (audit: source-order override) */
+.btn.btn--lg { font-size: 1rem; }
+.btn.btn--xl { font-size: clamp(1.05rem, 2.4vw, 1.6rem); }
+
+/* coarse pointers get full-size controls (WCAG 2.5.8: 44px targets) */
+@media (pointer: coarse) {
+  .sound-toggle, .motion-toggle, .theme-toggle, .menu-btn { min-width: 44px; min-height: 44px; }
+  .menu__foot a, .footer a, .s-contact a:not(.btn) { padding-block: 10px; }
 }
 
 /* Repeated progress and status numerals */
@@ -8182,3 +8223,41 @@ main > section[id] { scroll-margin-top: 82px; }
   .shelf__bar i { transition: none; }
   .shelf__track { scroll-behavior: auto; }
 }
+
+/* ============================================================
+   REDESIGN '26 — cinematic layer components (tokens only)
+   ============================================================ */
+
+/* Also-on-file case index under the featured dossier */
+.featured-addendum {
+  margin-top: clamp(28px, 4vh, 48px);
+  padding-top: clamp(20px, 3vh, 32px);
+  border-top: 1px solid var(--line);
+}
+.featured-addendum__label { display: block; margin-bottom: 16px; color: var(--text-3); }
+.featured-addendum__list { display: flex; flex-wrap: wrap; gap: 10px; }
+.featured-addendum__item {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 8px 18px;
+  border: 1px solid var(--line); border-radius: 999px;
+  color: var(--text-2); font-size: var(--type-support-size);
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+.featured-addendum__item span { color: var(--text); font-weight: 620; }
+.featured-addendum__item small { font-size: var(--type-caption-size); color: var(--text-3); }
+.featured-addendum__item i { font-style: normal; transition: transform var(--dur-fast) var(--ease-out); }
+.featured-addendum__item:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.featured-addendum__item:hover i { transform: translate(2px, -2px); color: var(--accent); }
+.featured-addendum__item:active { transform: scale(0.97); }
+
+/* Reading-progress hairline in the header chrome */
+.header__progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  pointer-events: none;
+}
+.header__progress i {
+  display: block; height: 100%; background: var(--accent);
+  transform: scaleX(0); transform-origin: left center;
+}
+html.no-motion .header__progress { display: none; }
