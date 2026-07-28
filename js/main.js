@@ -49,7 +49,7 @@
   const syncThemeMeta = () => {
     const dark = root.dataset.theme === 'dark';
     themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    themeToggle.setAttribute('aria-pressed', String(!dark)); // pressed = light engaged
+    themeToggle.setAttribute('aria-pressed', String(dark)); // pressed = dark theme active (corrected logic)
     const meta = doc.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = dark ? '#08080b' : '#eef1f6';
   };
@@ -1571,6 +1571,42 @@
       audioUnlocked = true;
       if (SFX.enabled) MUSIC.start();
       else MUSIC.stop();
+    });
+  }
+  
+  // Copy email to clipboard functionality
+  const copyEmailBtn = doc.querySelector('[data-copy-email]');
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener('click', async () => {
+      const email = 'nishchayg9675@gmail.com';
+      try {
+        await navigator.clipboard.writeText(email);
+        const originalHTML = copyEmailBtn.innerHTML;
+        copyEmailBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Copied!';
+        SFX.click();
+        setTimeout(() => {
+          copyEmailBtn.innerHTML = originalHTML;
+        }, 2000);
+      } catch (err) {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = email;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-9999px';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          const originalHTML = copyEmailBtn.innerHTML;
+          copyEmailBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Copied!';
+          setTimeout(() => {
+            copyEmailBtn.innerHTML = originalHTML;
+          }, 2000);
+        } catch (e) {
+          window.location.href = `mailto:${email}`;
+        }
+        document.body.removeChild(textArea);
+      }
     });
   }
   // one soft tick per newly-hovered control; cards excluded (too dense)
@@ -3682,8 +3718,40 @@
     if (e.target.closest('[data-lb-close]')) closeLb();
     else if (e.target.closest('[data-lb-prev]')) lbShow(lbIndex - 1);
     else if (e.target.closest('[data-lb-next]')) lbShow(lbIndex + 1);
+    else if (e.target.closest('[data-lb-share]')) shareLightboxImage();
     else if (e.target === lbImg) lbShow(lbIndex + 1);
   });
+  
+  // Share functionality for lightbox
+  const shareLightboxImage = async () => {
+    if (!lbFlat.length || !lbFlat[lbIndex]) return;
+    const current = lbFlat[lbIndex];
+    const shareData = {
+      title: current.title,
+      text: `Check out "${current.title}" from Nishchay Gupta's portfolio`,
+      url: location.href.split('#')[0] + '#g/' + encodeURIComponent(current.id)
+    };
+    
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        SFX.click();
+      } else {
+        // Fallback: copy URL to clipboard
+        await navigator.clipboard.writeText(shareData.url);
+        const shareBtn = doc.querySelector('[data-lb-share]');
+        const originalHTML = shareBtn.innerHTML;
+        shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Copied!';
+        SFX.click();
+        setTimeout(() => {
+          shareBtn.innerHTML = originalHTML;
+        }, 2000);
+      }
+    } catch (err) {
+      // User cancelled or share failed silently
+      if (err.name !== 'AbortError') console.log('Share failed:', err);
+    }
+  };
   doc.addEventListener('keydown', e => {
     if (!lbRoot.classList.contains('is-open')) return;
     if (e.key === 'Escape') closeLb();
