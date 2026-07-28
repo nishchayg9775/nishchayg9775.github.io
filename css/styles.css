@@ -57,45 +57,45 @@
 
   /* Category-wise typography system. Component selectors consume these
      shared roles instead of inventing local scales. */
-  --type-h1-size: clamp(1.85rem, min(7.3vw, 8.7vh), 7.8rem); /* editorial display pushes larger on wide viewports */
-  --type-h2-size: clamp(2rem, 5.05vw, 4.65rem);
-  --type-h3-size: clamp(1.85rem, 3.5vw, 3.35rem);
-  --type-editorial-size: clamp(1.7rem, 3.65vw, 3.4rem);
-  --type-title-lg-size: clamp(1.18rem, 2.1vw, 2.1rem);
-  --type-title-md-size: clamp(.98rem, 1.65vw, 1.65rem);
-  --type-card-title-size: clamp(.78rem, .9vw, .875rem);
-  --type-lead-size: clamp(.95rem, 1.12vw, 1.0625rem);
-  --type-body-size: clamp(.8125rem, .86vw, .9rem);
+  --type-h1-size: clamp(2.2rem, min(8.5vw, 9.2vh), 8.5rem); /* editorial display pushes larger on wide viewports */
+  --type-h2-size: clamp(2.4rem, 6.2vw, 5.2rem);
+  --type-h3-size: clamp(2rem, 4.2vw, 3.8rem);
+  --type-editorial-size: clamp(1.9rem, 4.2vw, 3.8rem);
+  --type-title-lg-size: clamp(1.28rem, 2.4vw, 2.4rem);
+  --type-title-md-size: clamp(1.08rem, 1.85vw, 1.85rem);
+  --type-card-title-size: clamp(.85rem, 1vw, .95rem);
+  --type-lead-size: clamp(1.05rem, 1.25vw, 1.1875rem);
+  --type-body-size: clamp(.875rem, .95vw, 1rem);
   /* legibility floors: support ≥ 12px, caption ≥ 11px, label ≥ 10px (MASTER.md) */
-  --type-support-size: clamp(.75rem, .8vw, .84rem);
-  --type-caption-size: clamp(.6875rem, .74vw, .78rem);
-  --type-label-size: clamp(.625rem, .66vw, .6875rem);
-  --type-button-size: clamp(.8rem, .84vw, .875rem);
-  --type-nav-size: clamp(.82rem, .88vw, .925rem);
-  --type-menu-size: clamp(2.2rem, 9vw, 4rem);
-  --type-quote-size: clamp(1.75rem, 3.8vw, 3.75rem);
-  --type-stat-size: clamp(1.4rem, 2.35vw, 2.2rem);
+  --type-support-size: clamp(.8125rem, .88vw, .9rem);
+  --type-caption-size: clamp(.75rem, .82vw, .84rem);
+  --type-label-size: clamp(.6875rem, .74vw, .75rem);
+  --type-button-size: clamp(.85rem, .9vw, .9375rem);
+  --type-nav-size: clamp(.875rem, .95vw, 1rem);
+  --type-menu-size: clamp(2.4rem, 10vw, 4.5rem);
+  --type-quote-size: clamp(1.95rem, 4.2vw, 4.2rem);
+  --type-stat-size: clamp(1.6rem, 2.65vw, 2.6rem);
 
-  --type-weight-display: 780;
-  --type-weight-section: 750;
-  --type-weight-heading: 700;
-  --type-weight-title: 650;
-  --type-weight-body: 400;
-  --type-weight-button: 620;
-  --type-line-display: .96;
-  --type-line-section: 1;
-  --type-line-heading: 1.05;
-  --type-line-body: 1.65;
-  --type-line-support: 1.55;
-  --type-line-caption: 1.45;
-  --type-line-label: 1.35;
-  --type-track-display: -.025em;
-  --type-track-heading: -.035em;
-  --type-track-title: -.015em;
-  --type-track-body: 0;
+  --type-weight-display: 800;
+  --type-weight-section: 780;
+  --type-weight-heading: 750;
+  --type-weight-title: 680;
+  --type-weight-body: 450;
+  --type-weight-button: 650;
+  --type-line-display: 0.92;
+  --type-line-section: 0.98;
+  --type-line-heading: 1.08;
+  --type-line-body: 1.75;
+  --type-line-support: 1.65;
+  --type-line-caption: 1.55;
+  --type-line-label: 1.45;
+  --type-track-display: -0.028em;
+  --type-track-heading: -0.038em;
+  --type-track-title: -0.018em;
+  --type-track-body: 0.005em;
   --type-track-label: .14em;
-  --type-space-label-heading: 10px;
-  --type-space-heading-copy: 14px;
+  --type-space-label-heading: 12px;
+  --type-space-heading-copy: 18px;
 
   --container: 1500px;
   --gutter: clamp(20px, 4vw, 64px);
@@ -127,7 +127,7 @@
   --bg-2: #0e0e13;
   --bg-3: #14141b;
   --text: #f2f4f8;
-  --text-2: #97a0b3;
+  --text-2: #a8b0c5;
   --line: rgba(242, 244, 248, 0.11);
   --line-strong: rgba(242, 244, 248, 0.22);
   --accent: #3b76ff;
@@ -151,7 +151,7 @@
   --bg-2: #f7f9fc;
   --bg-3: #ffffff;
   --text: #10141d;
-  --text-2: #5d6678;
+  --text-2: #4a5264;
   --line: rgba(16, 20, 29, 0.13);
   --line-strong: rgba(16, 20, 29, 0.28);
   --accent: #1e4fd8;
@@ -336,6 +336,8 @@ strong { font-weight: 640; }
 .cursor.is-view .cursor__label { opacity: 1; }
 .cursor.is-view .cursor__dot { opacity: 0; }
 .cursor.is-press .cursor__ring { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+/* Hide custom cursor for users with reduced motion or motor/vestibular impairments (WCAG 2.1) */
+@media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
 
@@ -526,9 +528,9 @@ body:has(.menu.is-open) .header {
 .s-hero__title {
   font-weight: 800;
   font-stretch: 122%;
-  font-size: clamp(3.2rem, 12.8vw, 12.5rem);
-  line-height: 0.94;
-  letter-spacing: -0.018em;
+  font-size: clamp(2.8rem, 10.5vw, 9.5rem);
+  line-height: 1.0;
+  letter-spacing: -0.012em;
   text-transform: uppercase;
   margin-left: -0.04em;
 }
@@ -584,9 +586,9 @@ body:has(.menu.is-open) .header {
 .section-head__index { display: block; margin-bottom: 18px; color: var(--accent); }
 .section-head__title {
   font-weight: 750; font-stretch: 116%;
-  font-size: clamp(2.4rem, 6.2vw, 5.6rem);
-  line-height: 1.02; letter-spacing: -0.018em;
-  text-transform: uppercase;
+  font-size: clamp(2.6rem, 6.8vw, 6.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.012em;
   max-width: 20ch;
 }
 .section-head__title em {
@@ -4111,7 +4113,7 @@ html.no-motion .sci { transform: none !important; }
 }
 .g-card:hover .g-card__veil, .g-card:focus-visible .g-card__veil { opacity: 1; }
 .g-card__title {
-  color: #ede9e0; font-size: 0.78rem; font-weight: 600; line-height: 1.4;
+  color: #f2f4f8; font-size: 0.88rem; font-weight: 650; line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
@@ -6195,9 +6197,9 @@ html.no-motion [data-reveal] { opacity: 1; transform: none; }
 
 @media (max-width: 640px) {
   :root {
-    --type-h1-size: clamp(1.75rem, 10.4vw, 3.65rem);
-    --type-h2-size: clamp(1.8rem, 9vw, 3.1rem);
-    --type-h3-size: clamp(1.7rem, 8.5vw, 2.7rem);
+    --type-h1-size: clamp(1.95rem, 11.5vw, 4.2rem);
+    --type-h2-size: clamp(2rem, 10vw, 3.6rem);
+    --type-h3-size: clamp(1.85rem, 9.5vw, 3.2rem);
     --type-editorial-size: clamp(1.6rem, 7.5vw, 2.5rem);
     --type-title-lg-size: clamp(1.05rem, 5.35vw, 1.5rem);
     --type-title-md-size: clamp(.92rem, 4.5vw, 1.3rem);
@@ -8261,3 +8263,52 @@ main > section[id] { scroll-margin-top: 82px; }
   transform: scaleX(0); transform-origin: left center;
 }
 html.no-motion .header__progress { display: none; }
+
+/* ============================================================
+   PRINT STYLESHEET — clean, ink-efficient resume/portfolio print
+   ============================================================ */
+@media print {
+  *, *::before, *::after { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; }
+  a, a:visited { text-decoration: underline; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+  a[href^="#"], [data-theme-toggle], [data-sound-toggle], [data-motion-toggle], [data-menu-btn], .cursor, .glow, .grain, .ambient, .preloader, .dock, .lb, .menu, header .btn--fill { display: none !important; }
+  
+  body { font-size: 11pt; line-height: 1.5; color: #000; background: #fff; }
+  .container { max-width: none !important; padding: 0 !important; }
+  
+  /* Hero section becomes cover page */
+  .s-hero { min-height: auto !important; padding: 0 !important; }
+  .s-hero__title { font-size: 28pt !important; margin-bottom: 0.5cm; }
+  .s-hero__sub { font-size: 11pt !important; max-width: none !important; }
+  .s-hero__stats { display: none; }
+  .s-hero__cta, .s-hero__scroll, .chip { display: none; }
+  
+  /* Show only essential sections */
+  .section { page-break-inside: avoid; margin-bottom: 1cm; }
+  #about, #experience, #skills, #services, #contact { page-break-inside: auto; }
+  
+  /* Contact info prominent */
+  .s-contact__grid { display: block !important; }
+  .s-contact__actions .btn--ghost { display: none; }
+  .s-contact__links { list-style: none; padding: 0; }
+  .s-contact__links li { margin-bottom: 6pt; }
+  
+  /* Experience timeline prints cleanly */
+  .career-ledger { border-left: 2pt solid #000 !important; }
+  .career-ledger__item { margin-bottom: 18pt; }
+  .career-ledger__role { font-weight: bold; font-size: 12pt; }
+  .career-ledger__meta { font-size: 9pt; color: #333; }
+  
+  /* Skills as simple lists */
+  .skill-cloud, .skill-bar { display: inline; }
+  .skill-bar__track { display: none; }
+  
+  /* Hide decorative elements */
+  [aria-hidden="true"], .witness, .footer__giant-wrap, .section-head__index { display: none; }
+  
+  /* Ensure resume download link is visible */
+  .career-ledger__resume::after { content: " (Download from website)"; }
+  
+  /* Page breaks */
+  #work, #gallery { page-break-before: always; }
+}
