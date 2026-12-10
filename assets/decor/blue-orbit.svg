@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" fill="none">
+  <defs><linearGradient id="a" x1="45" y1="65" x2="372" y2="297" gradientUnits="userSpaceOnUse"><stop stop-color="#BEE8FF"/><stop offset=".48" stop-color="#6FC7FF"/><stop offset="1" stop-color="#2457EB"/></linearGradient><radialGradient id="b" cx="0" cy="0" r="1" gradientTransform="translate(190 156) rotate(47) scale(96)" gradientUnits="userSpaceOnUse"><stop stop-color="#DCEEFF"/><stop offset=".32" stop-color="#6FC7FF"/><stop offset=".78" stop-color="#2457EB"/><stop offset="1" stop-color="#163BA9"/></radialGradient></defs>
+  <g stroke="url(#a)" stroke-width="9">
+    <ellipse cx="210" cy="180" rx="172" ry="62" transform="rotate(-25 210 180)"/>
+    <ellipse cx="210" cy="180" rx="172" ry="62" transform="rotate(35 210 180)"/>
+    <ellipse cx="210" cy="180" rx="172" ry="62" transform="rotate(95 210 180)"/>
+  </g>
+  <circle cx="210" cy="180" r="49" fill="url(#b)"/>
+  <circle cx="355" cy="109" r="12" fill="#2457EB"/>
+</svg>

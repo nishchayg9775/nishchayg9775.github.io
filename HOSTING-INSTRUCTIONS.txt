@@ -1,0 +1,12 @@
+NISHCHAY GUPTA PORTFOLIO — HOSTING
+
+This is a static website. No build step or npm installation is required to publish it.
+
+1. Extract the ZIP. index.html, assets, css and js must remain together at the website root.
+2. Upload the extracted files to any static hosting provider, or commit them to a GitHub repository.
+3. For GitHub Pages, open repository Settings > Pages, choose Deploy from a branch, then select your publishing branch and / (root). Save.
+4. Keep .nojekyll in the repository so GitHub Pages serves the site as supplied.
+5. If hosting on a different domain or under a project subpath, review the canonical and social metadata in index.html, robots.txt and sitemap.xml and update their domain/paths for your public URL.
+
+For a local preview, run python -m http.server 4173 in this directory, then visit http://localhost:4173/.
+The optimized gallery files are included. Original unoptimized Portfolio source files are not required to run the website and are not part of this ZIP.

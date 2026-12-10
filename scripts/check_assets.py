@@ -17,9 +17,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCES = [
     "index.html",
     "css/styles.css",
+    "css/gallery.css",
+    "css/kinetics.css",
+    "css/motion.css",
     "js/data.js",
     "js/gallery-data.js",
+    "js/profile-data.js",
     "js/main.js",
+    "js/gallery.js",
+    "js/kinetics.js",
+    "js/motion.js",
 ]
 
 ASSET_RE = re.compile(r"assets/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+")

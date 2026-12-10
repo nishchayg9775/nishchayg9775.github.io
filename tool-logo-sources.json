@@ -1,0 +1,75 @@
+{
+  "retrieved": "2026-12-08",
+  "logos": [
+    {
+      "file": "assets/tools/photoshop.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/photoshop.svg",
+      "bytes": 4035,
+      "name": "photoshop.svg",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/illustrator.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/illustrator.svg",
+      "bytes": 2625,
+      "name": "illustrator.svg",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/figma.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/figma.svg",
+      "bytes": 1087,
+      "name": "figma.svg",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/midjourney.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/midjourney.svg",
+      "bytes": 1040,
+      "name": "midjourney.svg",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/chatgpt.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/openai.svg",
+      "bytes": 2430,
+      "name": "chatgpt.svg",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/coreldraw.svg",
+      "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/coreldraw.svg",
+      "bytes": 1001,
+      "name": "coreldraw.svg",
+      "modification": "CorelDRAW brand-green fill #009E3D; vector path unchanged"
+    },
+    {
+      "file": "assets/tools/firefly.png",
+      "source": "https://firefly.adobe.com/releases/e3414c8fcbc297edeffa5327cbb81882273a5e30/assets/fi_android_192-DXlUnW6D.png",
+      "bytes": 7195,
+      "name": "firefly.png",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/canva.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/canva.svg",
+      "bytes": 2887,
+      "name": "canva.svg",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/claude.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/claude-ai-icon.svg",
+      "bytes": 1999,
+      "name": "claude.svg",
+      "modification": "none"
+    },
+    {
+      "file": "assets/tools/meta.svg",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/meta.svg",
+      "bytes": 2199,
+      "name": "meta.svg",
+      "modification": "none"
+    }
+  ]
+}

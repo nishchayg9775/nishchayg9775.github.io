@@ -1,0 +1,19 @@
+HEADER PORTRAIT V2 — 2026-12-08
+Tool: built-in image_gen.imagegen, transparent_background: true.
+Identity image: assets/profile/about-portrait.jpg
+Style/pose reference: https://prathamfolio.com/wp-content/uploads/2026/09/Untitled-design-28-scaled.png
+Final project asset: assets/profile/portrait-hero-v2.png
+Original generated PNG retained under the Codex generated_images folder.
+Previous hero cutout preserved at ../reference-audit/before-portrait-v2/portrait-cutout.png.
+
+EXACT PROMPT
+
+Use case: identity-preserve / style-transfer.
+Asset type: photorealistic transparent portrait cutout for Nishchay Gupta's portfolio website hero.
+Input images: IMAGE 1 is the identity reference and edit subject (Nishchay wearing clear rectangular glasses and a black T-shirt). IMAGE 2 is ONLY a pose, framing, clothing and cutout-style reference (Pratham). The output must depict the man from IMAGE 1, never the identity of IMAGE 2.
+Primary request: create a new natural editorial photograph of Nishchay from IMAGE 1 in the relaxed, slightly low-angle waist-up pose of IMAGE 2. His torso is broadly facing the camera, his head turns toward the viewer's RIGHT in a three-quarter view with chin gently raised and eyes looking slightly up and off camera. Match the casual confident, thoughtful expression of the pose reference. Keep enough of his three-quarter face visible to recognize him.
+Identity invariants: faithfully preserve Nishchay's facial identity, warm medium-brown skin, thick wavy black hair, hairline, full neatly trimmed beard and moustache, recognizable nose, lips and clear rectangular eyeglasses. Keep his real adult age and realistic facial proportions. Do not copy the other man's face, haircut, clean-shaven appearance, earrings or accessories. No beautification or airbrushed skin.
+Clothing/style: charcoal-black ribbed long-sleeve crewneck sweater similar to the second image, with realistic vertical knitted ribs and natural soft folds. Relaxed shoulders and natural forearms low across the lower torso, cropped at the waist without conspicuous hands. Soft directional daylight with subtle cool highlights suited to a light blue website. Real photographic skin pores, hair and fabric.
+Composition: centered waist-up subject on a portrait 4:5 canvas, approximately 1200x1500 or higher. Whole hairstyle visible with 4–6% transparent headroom. Show the full shoulder silhouette with breathing room on both sides. Head and neck occupy the upper 30–38% of the canvas; broad torso occupies most of the lower half. It is a medium waist-up portrait rather than an oversized face close-up. Eye line/face angled to viewer's right like reference. Sharp, clean subject with a restrained thin white sticker-style contour around hair and shoulders like image 2, approximately 4px at 1200px width.
+Background/output: genuine transparent alpha everywhere outside the isolated person. No scenery, no dark rectangular backdrop, no checkerboard pixels. Keep the lower sweater opaque to the bottom crop; the website supplies its own bottom fade.
+Constraints: one person only, no sunflowers, no flowers, no blue decorations, no typography, no logos, no jewelry, no text, no watermark. Do not create a website screenshot or a collage. Only the finished standalone portrait cutout.

@@ -1,0 +1,192 @@
+/* Motion grammar measured from the reference: GSAP text + Elementor viewport math. */
+(() => {
+  'use strict';
+  const root=document.documentElement;
+  const $=s=>document.querySelector(s);
+  const $$=s=>[...document.querySelectorAll(s)];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)');
+  const wide=matchMedia('(min-width:1025px)');
+  const played=new WeakSet();
+  let context,splitInstances=[],styleSnapshots=new Map(),effects=[],resizeTimer,heroPlayed=false,booted=false;
+  const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+  const enabled=()=>!reduced.matches&&!root.classList.contains('motion-paused');
+  const remember=el=>{if(el&&!styleSnapshots.has(el))styleSnapshots.set(el,el.getAttribute('style'));};
+  const visible=el=>el&&el.getClientRects().length&&getComputedStyle(el).display!=='none';
+
+  function prepareLayers(){
+    $$('.hero-decor').forEach(img=>{
+      if(img.tagName!=='IMG')return;
+      const shell=document.createElement('div');shell.className=img.className;shell.dataset.motionShell='hero';
+      const layer=document.createElement('div');layer.className='hero-layer-scroll';
+      img.before(shell);shell.append(layer);layer.append(img);img.className='hero-layer-image';img.removeAttribute('data-parallax');
+    });
+    $$('.service-card').forEach(card=>{if(card.parentElement.classList.contains('service-flight'))return;const shell=document.createElement('div');shell.className='service-flight';card.before(shell);shell.append(card);});
+    $$('.collage-piece').forEach(card=>{if(card.parentElement.classList.contains('collage-item-shell'))return;const shell=document.createElement('div');shell.className='collage-item-shell';card.before(shell);shell.append(card);});
+    const work=$('.work-display');if(work&&!work.parentElement.classList.contains('motion-slide-mask')){const shell=document.createElement('div');shell.className='motion-slide-mask';work.before(shell);shell.append(work);}
+    const intro=$('.intro-copy');if(intro&&!intro.parentElement.classList.contains('intro-copy-flight')){const shell=document.createElement('div');shell.className='intro-copy-flight';intro.before(shell);shell.append(intro);}
+    const introCTA=$('.intro>.button');if(introCTA){const shell=document.createElement('div');shell.className='intro-cta-flight';introCTA.before(shell);shell.append(introCTA);}
+    if(!$('.archive-ornament')){const folder='assets/decor/archive-folder.webp';let i=0;$$('.collage-column').forEach((column,col)=>{const cards=[...column.querySelectorAll('.collage-item-shell')];(col===0?[cards[0],cards[2]]:[cards[1]]).filter(Boolean).forEach(card=>{const shell=document.createElement('div');shell.className=`archive-ornament archive-ornament-${i++}`;shell.setAttribute('aria-hidden','true');const motion=document.createElement('div');motion.className='archive-ornament-motion';const img=document.createElement('img');img.src=folder;img.alt='';img.width=600;img.height=600;img.loading='lazy';motion.append(img);shell.append(motion);card.after(shell);});});}
+  }
+
+  // Exact directionMovePoint implementation, including the reference's range holds.
+  function movePoint(p,direction='out-in',range=[20,80]){
+    const [start,end]=range;
+    if(p<start){if(direction==='out-in')return 0;if(direction==='in-out')return 100;const v=start?p/start*100:0;return direction==='in-out-in'?100-v:v;}
+    if(p<end){if(direction==='in-out-in')return 0;if(direction==='out-in-out')return 100;const v=(p-start)/(end-start)*100;return direction==='in-out'?100-v:v;}
+    if(direction==='in-out')return 0;if(direction==='out-in')return 100;const v=end===100?0:(100-p)/(100-end)*100;return direction==='in-out-in'?100-v:v;
+  }
+  function transformValue(p,setting){let value=clamp(p,...(setting.range||[0,100]));if(setting.negative)value=100-value;return -(value-50)*setting.speed;}
+
+  function viewportEffect(target,settings,{anchor=target,factor=1,blurTarget=target,name='viewport'}={}){
+    if(!visible(target))return;
+    const record={name,target,settings,progress:0};effects.push(record);
+    const apply=self=>{
+      const p=Math.round(self.progress*10000)/100;record.progress=p;
+      const vars={};
+      if(settings.x)vars.x=transformValue(p,settings.x)*factor;
+      if(settings.y)vars.y=transformValue(p,settings.y)*factor;
+      if(settings.rotation)vars.rotation=transformValue(p,settings.rotation)*factor;
+      if(settings.scale)vars.scale=1+settings.scale.speed*movePoint(p,settings.scale.direction,settings.scale.range)/1000*factor;
+      gsap.set(target,vars);
+      if(settings.blur){const v=settings.blur.level*(1-movePoint(p,settings.blur.direction,settings.blur.range)/100);gsap.set(blurTarget,{filter:`blur(${Math.max(0,v).toFixed(3)}px)`});}
+    };
+    const trigger=ScrollTrigger.create({id:`ng-${name}`,trigger:anchor,start:'top bottom',end:'bottom top',onUpdate:apply,onRefresh:apply});
+    apply(trigger);
+  }
+
+  function characterReveal(el,kind='charsUp'){
+    if(!visible(el)||played.has(el))return;
+    const byChars=kind==='charsUp';
+    const split=SplitText.create(el,{type:byChars?'words,chars':'words',mask:'words',wordsClass:'motion-word',charsClass:'motion-char',aria:'auto'});
+    splitInstances.push(split);
+    gsap.fromTo(byChars?split.chars:split.words,{yPercent:byChars?100:-100},{yPercent:0,duration:1.5,stagger:.1,ease:'expo.out',scrollTrigger:{id:`ng-text-${el.id||kind}`,trigger:el,start:'top bottom',once:true},onComplete:()=>{played.add(el);split.revert();}});
+  }
+
+  function introWords(){
+    const el=$('.intro-copy');if(!visible(el))return;
+    remember(el);
+    const split=SplitText.create(el,{type:'words',wordsClass:'motion-word',aria:'auto'});splitInstances.push(split);
+    const words=split.words;
+    const inner=words.map(word=>{const span=document.createElement('span');span.className='motion-word-inner';while(word.firstChild)span.append(word.firstChild);word.append(span);return span;});
+    gsap.fromTo(inner,{opacity:0},{opacity:1,duration:2.1,stagger:.01,ease:'expo.out',scrollTrigger:{id:'ng-intro-word-fade',trigger:el,start:'top+=100 bottom',end:'bottom center',scrub:1}});
+    if(window.Flip&&desktop.matches){
+      el.style.textAlignLast='auto';
+      const height=el.getBoundingClientRect().height,state=Flip.getState(words);
+      el.style.textAlign='justify';el.style.textAlignLast='justify';el.style.minHeight=`${height}px`;
+      Flip.to(state,{duration:1,ease:'none',absolute:true,absoluteOnLeave:true,scrollTrigger:{id:'ng-intro-layout',trigger:el,start:el.getBoundingClientRect().top+scrollY<innerHeight?0:'top bottom+=200',end:'top center',scrub:1.2}});
+    }
+  }
+
+  function colorFlow(){
+    // The archive hands over to a blue toolkit chapter, matching the reference's light-to-dark beat.
+    const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#FFFFFF'],['.process','#F7FAFF'],['.experience','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
+    root.classList.add('motion-color-flow');remember(document.body);
+    const luminance=rgb=>rgb.map(value=>{const v=value/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((total,value,i)=>total+value*[.2126,.7152,.0722][i],0);
+    const palette=[['#11254B',[17,37,75]],['#61708D',[97,112,141]],['#2457EB',[36,87,235]],['#FFFFFF',[255,255,255]],['#000000',[0,0,0]]].map(([hex,rgb])=>({hex,lum:luminance(rgb)}));
+    let lastContrast='';
+    const contrast=()=>{
+      const values=String(gsap.getProperty(document.body,'backgroundColor')).match(/[\d.]+/g);if(!values)return;
+      const background=luminance(values.slice(0,3).map(Number));
+      const passes=color=>(Math.max(background,color.lum)+.05)/(Math.min(background,color.lum)+.05)>=4.5;
+      const ink=[palette[0],palette[3],palette[4]].find(passes);
+      const muted=passes(palette[1])?palette[1]:ink;
+      const accent=passes(palette[2])?palette[2]:ink;
+      const key=[ink.hex,muted.hex,accent.hex].join('|');if(key===lastContrast)return;lastContrast=key;
+      document.body.style.setProperty('--flow-ink',ink.hex);
+      document.body.style.setProperty('--flow-muted',muted.hex);
+      document.body.style.setProperty('--flow-accent',accent.hex);
+    };
+    const atCenter=sections.filter(([sel])=>{const r=$(sel)?.getBoundingClientRect();return r&&r.top<=innerHeight/2;}).at(-1);
+    gsap.set(document.body,{backgroundColor:atCenter?.[1]||sections[0][1]});contrast();
+    sections.forEach(([sel,color])=>{const el=$(sel);if(!el)return;const paint=()=>gsap.to(document.body,{backgroundColor:color,duration:.6,overwrite:true,onUpdate:contrast,onComplete:contrast});ScrollTrigger.create({id:`ng-bg-${el.id||sel}`,trigger:el,start:'top center',end:'bottom center',onEnter:paint,onEnterBack:paint});});
+  }
+
+  function build(){
+    if(!enabled()||!window.gsap||!window.ScrollTrigger||!window.SplitText)return;
+    gsap.registerPlugin(ScrollTrigger,SplitText,...(window.Flip?[Flip]:[]));
+    root.classList.add('reference-motion');
+    context=gsap.context(()=>{
+      const strength=desktop.matches?1:.55;
+      colorFlow();
+      // The shutter already introduces the hero when the camera sequence runs.
+      if(root.hasAttribute('data-camera-preload')||root.hasAttribute('data-camera-intro-played'))heroPlayed=true;
+      if(!heroPlayed&&scrollY<300){
+        heroPlayed=true;
+        gsap.from('.hero-name',{opacity:0,duration:1.15,ease:'expo.out'});
+        gsap.from('.hero-portrait-wrap',{y:35,opacity:0,duration:1.1,delay:.16,ease:'expo.out'});
+        gsap.from('.hero-intro,.hero-aside',{y:20,opacity:0,duration:.8,delay:.3,stagger:.1,ease:'expo.out'});
+        gsap.from('.hero-layer-image',{scale:.7,opacity:0,duration:1.05,stagger:.09,delay:.15,ease:'expo.out'});
+      }
+      const heroEffects=[
+        {x:{speed:1},y:{speed:1},scale:{speed:2,direction:'out-in',range:[20,80]}},
+        {x:{speed:1,negative:true},rotation:{speed:1},scale:{speed:2,direction:'out-in',range:[20,80]}},
+        {x:{speed:1},y:{speed:1},rotation:{speed:1.1,negative:true},scale:{speed:3,direction:'in-out',range:[20,80]}},
+        {x:{speed:1},rotation:{speed:1},scale:{speed:2,direction:'out-in',range:[20,80]}}
+      ];
+      $$('.hero-decor').forEach((shell,i)=>viewportEffect(shell.querySelector('.hero-layer-scroll'),heroEffects[i%4],{anchor:shell,factor:strength,name:`hero-decoration-${i}`}));
+      // The name drifts more slowly than the page, as in the original hero.
+      viewportEffect($('.hero-name'),{y:{speed:1.5,negative:true}},{anchor:$('.hero'),factor:strength,name:'hero-name'});
+      introWords();
+      viewportEffect($('.intro-copy'),{scale:{speed:1,direction:'in-out',range:[20,80]}},{anchor:$('.intro-copy-flight'),factor:strength,name:'intro-scale'});
+      viewportEffect($('.intro-cta-flight'),{scale:{speed:1,direction:'out-in-out',range:[20,80]}},{anchor:$('#intro'),factor:strength,name:'intro-cta-scale'});
+      characterReveal($('.intro-statement'));
+      characterReveal($('#archive-title'));
+      if(desktop.matches){
+        [$('#services-title'),$('#toolkit-title')].filter(Boolean).forEach((title,i)=>viewportEffect(title,{y:{speed:2,range:[0,73]},scale:{speed:1,direction:'out-in',range:[20,80]}},{anchor:title.closest('.section-heading'),name:`stage-title-${i}`}));
+        $$('.service-flight').forEach((shell,i)=>viewportEffect(shell,{y:{speed:i===3?1:2,negative:i%2===1},rotation:{speed:.5,negative:i%2===1,range:[30,70]}},{anchor:$('#services-grid'),name:`service-${i}`}));
+      }
+      $$('.collage-item-shell').forEach((shell,i)=>{
+        if(!visible(shell))return;
+        const card=shell.querySelector('.collage-piece');
+        viewportEffect(card,{...(i%3!==1?{y:{speed:i===3?4:2}}:{}),blur:{level:5,direction:'out-in-out',range:[30,70]}},{anchor:shell,factor:strength,blurTarget:card.querySelector('img'),name:`artwork-${i}`});
+      });
+      $$('.archive-ornament').forEach((shell,i)=>viewportEffect(shell.firstElementChild,{y:{speed:2},rotation:{speed:1,negative:i%2===1},scale:{speed:i%2?4:2,direction:i%2?'out-in-out':'out-in',range:[20,80]}},{anchor:shell,factor:strength,name:`archive-decoration-${i}`}));
+      const work=$('.work-display');
+      if(desktop.matches){
+        gsap.fromTo(work,{x:()=>innerWidth},{x:()=>{const w=work.scrollWidth;return w>innerWidth?-(w-innerWidth+300):0;},ease:'none',duration:1.5,scrollTrigger:{id:'ng-work-slide',trigger:work.parentElement,start:'top+=100 bottom',end:'bottom center',scrub:1,invalidateOnRefresh:true}});
+        const toolAngles=[-18,28,-12,16,-23,34,-9,15,-14,10];
+        $$('.tool-flight').forEach((card,i)=>{remember(card);card.style.setProperty('--r',`${toolAngles[i%toolAngles.length]}deg`);const stage=$('#tool-stage'),baseX=card.offsetLeft,baseY=card.offsetTop;gsap.from(card,{x:stage.clientWidth/2-baseX-card.offsetWidth/2,y:stage.clientHeight/2-baseY-card.offsetHeight/2,rotation:-parseFloat(getComputedStyle(card).rotate||'0'),opacity:0,duration:2,delay:.1+(i*.137% .4),ease:'expo.out',scrollTrigger:{id:`ng-tool-entrance-${i}`,trigger:stage,start:'top bottom',once:true}});});
+        const deckTitle=$('#decks-title');
+        gsap.fromTo(deckTitle,{scale:2,opacity:0,color:'#6B7FA3'},{scale:1,opacity:1,color:'#2457EB',duration:1.5,stagger:.1,ease:'none',scrollTrigger:{id:'ng-deck-scale',trigger:deckTitle.closest('.section-heading'),start:'top 80%',end:'top 30%',scrub:1,invalidateOnRefresh:true}});
+        viewportEffect($('.contact h2'),{y:{speed:1.5,range:[0,73]},scale:{speed:1,direction:'out-in',range:[20,80]}},{anchor:$('.contact'),name:'contact-title'});
+      }else{
+        characterReveal(work,'wordsDown');characterReveal($('#decks-title'),'wordsDown');characterReveal($('.contact h2'),'wordsDown');
+      }
+      // Smooth scrubbed reveals and independently moving layers, following the site's motion grammar.
+      const aboutCard=$('.about-editorial');
+      if(aboutCard){
+        const aboutTl=gsap.timeline({scrollTrigger:{id:'ng-about-card',trigger:$('.about-visual'),start:'top bottom+=100',end:'top 35%',scrub:1.2,invalidateOnRefresh:true}});
+        aboutTl.fromTo(aboutCard,{clipPath:'inset(16% 8% 16% 8% round 26px)',y:70,rotation:desktop.matches?-4:-2,scale:.91,opacity:.35},{clipPath:'inset(0% 0% 0% 0% round 26px)',y:0,rotation:0,scale:1,opacity:1,duration:1,ease:'none'},0)
+          .fromTo('.about-years',{yPercent:48,opacity:0,rotation:4,scale:.88},{yPercent:0,opacity:1,rotation:0,scale:1,duration:.7,ease:'none'},.18)
+          .fromTo('.about-editorial-top,.about-editorial-main p,.about-editorial-bottom',{y:35,opacity:0},{y:0,opacity:1,stagger:.09,duration:.48,ease:'none'},.34)
+          .fromTo('.about-side-note',{y:30,opacity:0,rotation:-4},{y:0,opacity:1,rotation:0,duration:.42,ease:'none'},.55);
+        gsap.fromTo('.about-orbit',{rotation:-85,scale:.7,x:55,y:35},{rotation:100,scale:1.08,x:-15,y:-30,ease:'none',scrollTrigger:{id:'ng-about-orbit',trigger:$('.about-visual'),start:'top bottom',end:'bottom top',scrub:1.1}});
+      }
+      $$('.about-chapter').forEach((chapter,i)=>{
+        const tl=gsap.timeline({scrollTrigger:{id:`ng-about-chapter-${i}`,trigger:chapter,start:'top 92%',end:'top 53%',scrub:1}});
+        tl.fromTo(chapter.querySelectorAll('.eyebrow,h3,p:last-child'),{y:32,opacity:0},{y:0,opacity:1,stagger:.17,duration:.65,ease:'none'},0);
+      });
+      ['#about-title','#process-title','#experience-title','#testimonials-title'].forEach(sel=>characterReveal($(sel),'wordsDown'));
+      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),...$$('.about-chapter'),...['#about-title','#process-title','#experience-title','#testimonials-title'].map($)]);
+      $$('[data-reveal]').filter(el=>!skip.has(el)&&!played.has(el)).forEach(el=>gsap.from(el,{y:20,opacity:0,duration:1.5,ease:'expo.out',scrollTrigger:{trigger:el,start:'top bottom',once:true},onComplete:()=>played.add(el)}));
+    });
+    ScrollTrigger.refresh();
+  }
+
+  function teardown(){
+    context?.revert();context=null;
+    splitInstances.forEach(s=>s.revert());splitInstances=[];
+    styleSnapshots.forEach((style,el)=>{if(style===null)el.removeAttribute('style');else el.setAttribute('style',style);});styleSnapshots.clear();effects=[];
+    root.classList.remove('reference-motion','motion-color-flow');
+  }
+  function rebuild(){if(!booted)return;teardown();try{build();}catch(error){teardown();console.error('Portfolio motion could not initialize:',error);}}
+  function scheduleRebuild(){clearTimeout(resizeTimer);resizeTimer=setTimeout(rebuild,220);}
+  prepareLayers();
+  window.NGMotion={refresh:()=>window.ScrollTrigger?.refresh(),rebuild,inspect:()=>effects.map(e=>({name:e.name,progress:e.progress,settings:e.settings,transform:getComputedStyle(e.target).transform})),movePoint};
+  window.addEventListener('ng:motion-preference',rebuild);
+  let width=innerWidth;
+  window.addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;scheduleRebuild();}});
+  desktop.addEventListener('change',scheduleRebuild);wide.addEventListener('change',scheduleRebuild);
+  Promise.resolve(document.fonts?.ready).then(()=>{booted=true;rebuild();});
+})();

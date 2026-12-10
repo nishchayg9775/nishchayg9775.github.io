@@ -2,6 +2,8 @@
 
 Static single-page portfolio built with plain HTML, CSS and JavaScript. GSAP and ScrollTrigger are self-hosted; there is no frontend build step.
 
+The December 2026 redesign uses a light blue visual system, the original portfolio content and a transparent portrait collage. It keeps all 165 archive entries, 22 multipage sets, 399 frames and 12 project stories accessible on desktop, tablet and mobile. See `MASTER.md` for the current design direction.
+
 ## Run locally
 
 ```powershell
@@ -14,12 +16,19 @@ Then open <http://localhost:4173>.
 
 - `index.html` — page structure and content
 - `css/styles.css` — global tokens, responsive layouts and component styles
-- `js/main.js` — interactions, animation, gallery rails, lightbox and deep links
+- `js/main.js` — page rendering, responsive navigation, portfolio tabs, draggable tools and motion controls
+- `js/motion.js` and `css/motion.css` — reference-based viewport effects, SplitText/Flip text animation, sticky presentation stages and background transitions
+- `js/kinetics.js` and `css/kinetics.css` — rolling navigation, button arrows, cursor follower and draggable toolkit inertia
+- `js/profile-data.js` — original profile, service, process, career and testimonial copy
+- `js/gallery.js` and `css/gallery.css` — filtered archive, full-frame gallery and case-study dialogs, keyboard/swipe navigation and deep links
 - `js/data.js` — hand-edited featured case-study content
 - `js/gallery-data.js` — generated gallery manifest; do not edit by hand
 - `js/vendor/` — pinned GSAP and ScrollTrigger browser bundles
 - `assets/fonts/` — self-hosted WOFF2 fonts
 - `assets/profile/` — hero and About portraits
+- `assets/profile/portrait-hero-v2.png` — imagegen portrait with Nishchay's identity, a reference-inspired side pose and transparent cutout; exact prompt in `hero-portrait-v2-prompt.txt`
+- `assets/decor/` — four independent original blue SVG layers for the hero collage
+- `assets/tools/` — ten self-hosted brand logos, including Canva, Claude and Meta; provenance is recorded in `tool-logo-sources.json`
 - `assets/work/` — curated case-study imagery
 - `assets/gallery/` — generated, optimized gallery images and thumbnails
 - `assets/Nishchay_Gupta_Resume.pdf` — downloadable résumé

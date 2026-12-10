@@ -1,0 +1,22 @@
+/* A typographic portrait of the work: bold blue, generous space and the original story. */
+.about{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(55px,8vw,140px)}
+.about-visual{max-width:510px;width:100%;padding-top:20px}
+.about-editorial{position:relative;overflow:hidden;min-height:490px;aspect-ratio:1/1.12;border-radius:26px;padding:clamp(25px,3vw,42px);display:flex;flex-direction:column;justify-content:space-between;background:#2457eb;color:#fff;isolation:isolate}
+.about-editorial::before,.about-editorial::after{content:"";position:absolute;width:72%;aspect-ratio:1;border:1px solid #ffffff45;border-radius:50%;right:-31%;top:24%;pointer-events:none;z-index:-1}
+.about-editorial::after{width:48%;right:-19%;top:34%;border-color:#ffffff65}
+.about-orbit{position:absolute;width:46%;aspect-ratio:1;right:-12%;top:33%;border:1px solid #b8e4ff80;border-radius:50%;pointer-events:none;z-index:-1}
+.about-orbit::before{content:"";position:absolute;inset:20%;border:1px solid #b8e4ff90;border-radius:50%}
+.about-orbit>span{position:absolute;width:17%;aspect-ratio:1;top:10%;left:10%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#e4f9ff,#6fc7ff 40%,#1743c4 90%);box-shadow:0 0 26px #7ed9ff65}
+.about-editorial-top,.about-editorial-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:600;letter-spacing:.13em}
+.about-editorial-top span:last-child{font-size:28px;line-height:1;color:#b8e4ff}
+.about-editorial-main{padding:20px 0}
+.about-years{display:block;font-size:clamp(125px,16vw,215px);font-weight:700;letter-spacing:-.1em;line-height:.8}
+.about-years>span{font-size:.4em;letter-spacing:-.04em;vertical-align:top;margin-left:.04em;color:#b8e4ff}
+.about-editorial-main p{font-size:clamp(24px,2.6vw,37px);line-height:1.12;letter-spacing:-.05em;margin-top:22px}
+.about-editorial-main em,.about-side-note em{font-family:Fraunces,serif;font-weight:400}
+.about-editorial-bottom{border-top:1px solid #ffffff80;padding-top:20px;font-size:9px;letter-spacing:.08em}
+.about-editorial-bottom span:nth-child(even){color:#b8e4ff;font-size:15px}
+.about-side-note{margin:28px 0 0 3px;color:var(--flow-accent,var(--blue));font-size:25px;line-height:1.15;letter-spacing:-.04em}
+.about-content>h2{max-width:750px}
+@media(max-width:800px){.about{grid-template-columns:1fr;gap:55px}.about-visual{position:relative;top:auto;max-width:650px;padding:0;margin:0 auto}.about-editorial{min-height:340px;aspect-ratio:auto}.about-years{font-size:clamp(130px,25vw,200px)}.about-editorial-main p{font-size:32px}.about-content{max-width:650px;width:100%}}
+@media(max-width:600px){.about{gap:44px}.about-editorial{min-height:320px;border-radius:20px;padding:25px}.about-years{font-size:clamp(120px,35vw,170px)}.about-editorial-main p{font-size:28px}.about-side-note{font-size:21px;margin-top:20px}.about-editorial-bottom{font-size:8px}}

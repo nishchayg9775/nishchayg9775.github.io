@@ -1,0 +1,12 @@
+ASSET PREPARATION — 2026-12-08
+
+Portrait edit tool: built-in image_gen, transparent_background true.
+Edit target: assets/profile/about-portrait.jpg (original preserved).
+Prompt: Remove only the original dark navy photographic background and exterior blue glow. Preserve the exact person's face, clear rectangular glasses, hair, beard, skin, pose, black T-shirt and full original bust crop. Keep natural hair edges and subject rim light. No face regeneration, beautification, invented body, new clothing, outline, ornaments, text or watermark. Use genuine transparent alpha outside the person.
+
+Decorative layers: original code-native SVG geometry; no external source imagery.
+Palette: cobalt #2457EB, azure #6FC7FF, ice #DCEEFF, supporting deep blue #163BA9.
+blue-asterisk.svg: rounded twelve-arm radial flower/star.
+blue-loop.svg: tilted sculptural elliptical loop with a restrained dimensional highlight.
+blue-spark.svg: soft four-point concave spark.
+blue-orbit.svg: three intersecting elliptical orbital lines surrounding a small blue sphere.

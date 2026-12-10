@@ -1,109 +1,31 @@
-# MASTER — Design Constitution
+# Nishchay Gupta — light blue portfolio
 
-Single source of truth for the redesign. Every token, timing, and pattern below is law.
-Derived from the redesign brief (2026-07-25) + the existing brand system in `css/styles.css`.
+Updated 8 December 2026 for the user's complete redesign request. This direction supersedes the older dark editorial design.
 
----
+## Visual direction
 
-## Theses
+Light, spacious creative portfolio inspired by the reference's oversized name, central portrait collage, rotated service cards, scrolling visual archive, draggable toolkit and large contact finale. Portfolio artwork and project content are Nishchay's original work. The hero uses an imagegen portrait based on Nishchay's supplied identity photograph, with the reference's turned pose, charcoal ribbed sweater and white cutout edge. Saved as assets/profile/portrait-hero-v2.png; the exact built-in imagegen prompt is in hero-portrait-v2-prompt.txt. Four original blue SVG layers frame it and move independently on scroll. About and footer retain the original photographs.
 
-**Visual thesis** — Ink-black editorial theatre: near-black canvas (`#08080b` family) with paper-white
-Archivo grotesk structure, Fraunces italic reserved for emotional emphasis, Space Mono for annotation;
-one electric-ultramarine accent used with gallery-label discipline (interactive + live elements only,
-never decoration); vast air between acts, dense typography within them; flat sharp-edged surfaces
-separated by hairline rules — no cards-for-cards'-sake, no glass, no glow.
+## Tokens
 
-**Interaction thesis** — The scroll is the camera: Lenis-damped inertial scroll drives scrubbed GSAP
-timelines — masked line/char reveals, layered parallax depth (max 3 planes), sticky acts that pin
-while their story plays; direct interactions answer in 200–400ms with expo/power3-out curves; hovers
-are magnetic and optical (translate ≤ 6px, scale ≤ 1.04, no color inversion); **forbidden: bounce and
-elastic eases, autoplay without a working pause, entrances without exits, abrupt cuts, glow, parallax
-on compact/touch, any scroll-hijack that changes scroll length after layout.**
+Paper #F7FAFF; hero #F1F6FF; surface #FFFFFF; blue #2457EB; blue hover #1743C4; ink #11254B; muted #61708D; line #D8E3F2; ice #DCEEFF; azure #6FC7FF. Archivo variable for structure/body, Fraunces italic for editorial accents, Space Mono for metadata. Self-hosted existing fonts. Main container 1320px, fluid gutters24–64px, section space clamp(80px,10vw,144px). Corners18/24/32px and pill999px.
 
-Named assumptions (correct me if wrong):
-1. Brand identity (type trio, ink palette, blue accent) is kept — elevation through discipline, not replacement.
-2. Light theme remains supported; the cinematic grade is tuned dark-first.
-3. No Three.js/WebGL — the brief allows it "only if it genuinely improves the experience"; a 117 MB
-   image portfolio earns depth via transform planes at zero bundle/GPU cost instead.
+## Interaction direction
 
----
+Native scrolling with GSAP/ScrollTrigger and the reference's measured motion grammar. Four independent portrait decorations use the original viewport progress formula, translation speed1, rotation1/1.1 and scale2/3. Intro word fade2.1s/stagger.01/scrub1 plus Flip justification scrub1.2; character reveals1.5s/stagger.1/expo.out. Archive blur5→0→5px over the30–70% focus range, independent parallax, rotating decorations and sticky title. Toolkit scatter2s/expo.out with.1–.5s offsets, Draggable resistance.35/edge.75/inertia. Work heading slides horizontally with scrub1. Deck heading scales2→1 over top80%→top30%; deck columns stick at100px with0/50/100/150vh offsets. All section backgrounds blend over.6s; contact/footer text contrast adapts while the background changes. Navigation rolls23px; arrows.4s, fill.3s, cursor15→150px atopacity.25 with.6s power3 follow. Touch receives the complete portfolio and lighter effects. Reduced motion and the motion toggle remove scroll effects and text splits. Visible focus,44px targets, keyboard tabs/modal navigation, Escape close, focus restoration and swipe through deck pages. Preserve all165 gallery entries,nine categories,12case studies,five multi-page decks.
 
-## Color (unchanged palette, new usage law)
+## Text contrast during color changes
 
-| Token | Dark | Role |
-|---|---|---|
-| `--bg / --bg-2 / --bg-3` | `#08080b / #0e0e13 / #14141b` | Canvas planes: page / act / exhibit |
-| `--text / --text-2 / --text-3` | `#f2f4f8 / #97a0b3 / #767e90` | Voice / support / whisper |
-| `--line / --line-strong` | white @ 11% / 22% | Hairline architecture |
-| `--accent` | `#3b76ff` | **Interactive + live only**: links, focus, cursor, progress, selection, active states |
+The Visual Archive uses five decorative blue folder images, adapted to a 600px WebP. Source: https://prathamfolio.com/wp-content/uploads/2026/09/Untitled-design-32.png. They occupy separate spaces between collage items so artwork remains unobscured, with scroll-linked translation, rotation and scale. Narrow layouts show only folders in the visible columns.
 
-Law: accent never appears on static decoration. If it doesn't respond or report, it isn't blue.
+The Visual Archive's white surface fades into cobalt #2457EB when the toolkit enters the viewport center, then returns to white for Selected Work. Both scroll directions use the reference's 0.6s background transition. Toolkit headings, instructions, reset control and skills copy adapt to the moving background; logo cards keep white surfaces and navy labels. Paused/reduced motion retains the original static pale-blue toolkit.
 
-## Typography
+Hero portrait CSS fade stays opaque through 62%, decreases to 80% alpha at 72% and 28% alpha at 85%, and becomes fully transparent at 94%. The scroll cue uses 12px/600 navy text and a 44px minimum target above the cleared bottom of the portrait. The same fade applies at desktop and mobile widths, including paused motion.
 
-Families unchanged. Scale evolves for cinema + legibility:
+Hero decoration arrangement follows the measured Pratham portrait composition. A square frame around the unchanged painted portrait provides shared coordinates. Desktop anchors: rear-left asterisk18%/45%, width25%; rear-right spark91%/50%, width33%; large front-left loop2%/75.5%, width44%; small front-right orbit89%/92%, width26%. Positions account for each blue asset's transparent bounds and existing scroll offset. Rear/portrait/front z-indices are2/3/4. The fade stays on the portrait alone and existing inner scroll transforms remain intact. Tablet/mobile anchors move inward to fit touch viewports. Hero uses horizontal clipping and visible vertical overflow to preserve complete lower accents.
 
-- Display (H1/footer giant): Archivo 780, `clamp(2.2rem, 8vw, 8.5rem)`, line 0.92, track −.03em
-- Act titles (H2): existing `--type-h2-size`, Fraunces `<em>` for the emotional word
-- **Floors raised (audit fix)**: label ≥ 10px, caption ≥ 11px, support ≥ 12px. No component may
-  multiply a type token below its floor.
-- Rhythm: `--type-space-label-heading` / `--type-space-heading-copy` kept as the two sanctioned gaps.
+Transparent-stage copy, including the clients row, uses background-aware foreground tokens. The engine evaluates relative luminance on every background-tween update and selects text colors with at least4.5:1 contrast. Opaque logo cards and artwork retain their own brand colors. The ten toolkit cards, including Canva, Claude and Meta, use self-hosted real brand logos under assets/tools; their sources are recorded in tool-logo-sources.json.
 
-## Spacing
+## Sources
 
-Base unit 8px. Act padding: `clamp(96px, 14vh, 180px)` vertical between sections (was ~80-120).
-Exhibit gutter: existing `--gutter`. Container: 1500px unchanged.
-
-## Motion tokens (added to `:root`)
-
-```css
---ease-out:  cubic-bezier(0.22, 1, 0.36, 1);   /* existing — UI answers */
---ease-expo: cubic-bezier(0.16, 1, 0.3, 1);    /* existing — entrances */
---ease-cine: cubic-bezier(0.65, 0.05, 0, 1);   /* NEW — masks, curtains, camera moves */
---dur-fast: 0.28s;  --dur: 0.55s;  --dur-slow: 0.9s;  --dur-cine: 1.25s;
-```
-
-JS grammar: stagger unit 0.055s (chars 0.018s), reveal travel 26px (text) / 8% (media),
-scrub smoothing 0.8–1.2, pin only on `(min-width:1101px) and (prefers-reduced-motion: no-preference)`.
-
-## Motion patterns (the only sanctioned entrances)
-
-1. **Mask reveal** — text rises 110% from inside an overflow-clipped line; `--ease-cine`.
-2. **Curtain** — media revealed by inset clip-path retreating; image inside counter-scales 1.08→1.
-3. **Drift** — whole blocks translate 26px + fade; `--ease-expo`; stagger 0.055.
-4. **Scrub plane** — parallax layers move at 0.85×/1×/1.12× scroll rate; desktop fine-pointer only.
-5. **Draw** — hairlines scaleX 0→1 from left; numerals count; `--ease-cine`.
-
-Exits mirror entrances at 0.6× duration. Nothing vanishes at cut.
-
-## Interactive states (5-state rule)
-
-Every interactive element defines: default / hover (magnetic ≤6px or optical ≤1.04) /
-focus-visible (2px accent outline, offset 3, never removed) / active (scale .97, 120ms) /
-disabled (40% opacity, no pointer). Touch targets ≥ 44px on coarse pointers.
-
-## Accessibility contract
-
-`prefers-reduced-motion: reduce` ⇒ Lenis off, all scrubs/pins off, content fully visible statically,
-real values in HTML (never zeros), autoplay off. The motion-pause toggle stops **every** ambient
-movement (marquee, coverflow, rails, canvas field). WCAG AA contrast minimums hold in both themes.
-
-## Performance contract
-
-Transform/opacity only in animation; no layout properties. `will-change` applied by JS just-in-time,
-removed on rest. One `requestAnimationFrame` owner (gsap ticker) — Lenis rides `gsap.ticker`.
-Initial payload budget unchanged (~1 MB); Lenis adds 17 KB. 60fps scrub verified in DevTools.
-
-## Section direction (implementation order)
-
-1. **Hero** — the cold open: char-masked headline assembly, scroll-scrubbed exit (drift + 4px blur),
-   2-plane mouse parallax, magnetic CTA, scroll cue that dies on first scroll.
-2. **About** — the origin story: portrait pinned, three chapters crossfade past it, chapter numerals count.
-3. **Featured work** — the case files: full-bleed curtain reveals, inner image counter-scale,
-   editorial meta column drifts in, hairline draws between files.
-4. **Gallery** — the archive: rails gain plane depth on scroll; hover lifts + cursor "View".
-5. **Services/Process/Skills** — the method: draw-pattern hairlines, staggered ledger rows.
-6. **Experience** — the ledger: timeline draws itself, years scrub-drift.
-7. **Testimonials/Clients** — word of mouth: quote mask reveals.
-8. **Contact/Footer** — the finale: giant name assembles per-char on scroll, magnetic mail CTA.
-9. **Global** — cursor follower states, nav hide/reveal + progress hairline, act transitions.
+index.html and css/styles.css define layout. js/main.js handles rendering/navigation/preferences. js/motion.js and css/motion.css own scroll/text/background choreography and cleanup. js/kinetics.js and css/kinetics.css own hover, cursor, drag and inertia. js/profile-data.js preserves profile copy. js/gallery.js and css/gallery.css own archive browsing and dialogs. Original js/data.js and js/gallery-data.js remain unchanged. GSAP3.13.0 plugins are pinned and self-hosted under js/vendor.
