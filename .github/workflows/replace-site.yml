@@ -1,0 +1,31 @@
+name: Replace portfolio website
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Reassemble and extract full website
+        run: |
+          cat .revamp-parts/site.zip.part-* > /tmp/site.zip
+          echo "2e956244974fb424c3870aafa3d6367f026704c33964c7020caf9816fa10b8fe  /tmp/site.zip" | sha256sum -c -
+          rm -rf /tmp/site
+          mkdir -p /tmp/site
+          unzip -q /tmp/site.zip -d /tmp/site
+          test -f /tmp/site/index.html
+          test "$(find /tmp/site -type f | wc -l)" -eq 752
+      - name: Replace repository contents
+        run: |
+          rsync -a --delete --exclude .git /tmp/site/ ./
+          git config user.name "Nishchay Gupta"
+          git config user.email "nishchayg9675@gmail.com"
+          git add -A -f
+          git status --short
+          git commit -m "Replace portfolio website with full revamp"
+          git push origin HEAD:master
