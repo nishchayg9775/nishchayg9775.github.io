@@ -112,7 +112,11 @@ html[data-camera-preload="playing"] .hero-layer-image {
 
 /* Let each deck cover determine its card height on mobile. */
 @media (max-width: 600px) {
+  .deck-fan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; width: 100%; min-height: 0; margin: 0 auto 40px; }
+  .deck-frame, .deck-frame:nth-child(even), .deck-frame:hover { box-sizing: border-box; width: 100%; margin: 0; rotate: 0deg; translate: none; }
+  .deck-frame:nth-child(4) { margin-top: clamp(-100px, calc(39px - 35vw), -55px); }
   .deck-frame img { display: block; height: auto; }
+  .deck-frame > span { font-size: 11px; line-height: 1.35; }
 }
 
 .archive-sticky h2, .archive-sticky h2 > span { color: #e9e9e9; }
