@@ -118,7 +118,9 @@
     document.documentElement.classList.toggle('motion-paused',!enabled);
     const toggle=$('#motion-toggle');
     toggle.setAttribute('aria-pressed',String(!enabled));
-    toggle.innerHTML=`Motion ${enabled?'on':'off'} <span aria-hidden="true">${enabled?'◉':'○'}</span>`;
+    toggle.disabled=reduced.matches;
+    toggle.title=reduced.matches?'Motion is off to follow your system setting.':'';
+    toggle.innerHTML=`Motion ${enabled?'on':'off'}${reduced.matches?' (system setting)':''} <span aria-hidden="true">${enabled?'◉':'○'}</span>`;
     window.dispatchEvent(new CustomEvent('ng:motion-preference',{detail:{enabled}}));
   }
   $('#motion-toggle')?.addEventListener('click',()=>{userPaused=motionEnabled();try{localStorage.setItem('ng-motion-paused',String(userPaused));}catch{}initMotion();});

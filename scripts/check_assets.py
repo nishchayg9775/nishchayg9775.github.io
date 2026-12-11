@@ -16,10 +16,13 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCES = [
     "index.html",
+    "404.html",
     "css/styles.css",
     "css/gallery.css",
     "css/kinetics.css",
     "css/motion.css",
+    "css/about.css",
+    "js/preloader.js",
     "js/data.js",
     "js/gallery-data.js",
     "js/profile-data.js",
@@ -85,17 +88,19 @@ for name, text in source_text.items():
         elif actual != rel:
             case_mismatches.append(f"{name}: {rel} -> {actual}")
 
-index_text = source_text.get("index.html", "")
-for match in HTML_LOCAL_RE.finditer(index_text):
-    rel = clean_local_ref(match.group(1))
-    if not rel:
+for name, text in source_text.items():
+    if not name.endswith(".html"):
         continue
-    local_refs.add(rel)
-    actual = actual_case.get(rel.lower())
-    if actual is None:
-        missing_local.append(f"index.html: {rel}")
-    elif actual != rel:
-        case_mismatches.append(f"index.html: {rel} -> {actual}")
+    for match in HTML_LOCAL_RE.finditer(text):
+        rel = clean_local_ref(match.group(1))
+        if not rel:
+            continue
+        local_refs.add(rel)
+        actual = actual_case.get(rel.lower())
+        if actual is None:
+            missing_local.append(f"{name}: {rel}")
+        elif actual != rel:
+            case_mismatches.append(f"{name}: {rel} -> {actual}")
 
 orphans = sorted(deployed_assets - referenced_assets)
 case_mismatches = sorted(set(case_mismatches))

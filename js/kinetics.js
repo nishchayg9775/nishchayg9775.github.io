@@ -104,7 +104,12 @@
   function syncEnabled() {
     enabled=requested&&!reduced.matches&&!root.classList.contains('motion-paused');
     root.classList.toggle('kinetics-off',!enabled);
-    if (!enabled && cursor) {cursor.style.opacity='0';cursorActive=false;cursor.classList.remove('is-hover');}
+    if (!enabled) {
+      // A preference change must stop already-running reset/key animations too.
+      document.querySelectorAll('.tool-card').forEach(card=>gsap?.killTweensOf(card));
+      quickX?.tween.pause();quickY?.tween.pause();
+      if (cursor) {cursor.style.opacity='0';cursorActive=false;cursor.classList.remove('is-hover');}
+    }
     syncDrag();
     return enabled;
   }
@@ -116,8 +121,11 @@
     quickY=gsap.quickTo(cursor,'y',{duration:.6,ease:'power3'});
     document.addEventListener('pointermove',event=>{
       if (!enabled || !fine.matches || event.pointerType==='touch') return;
-      if (!cursorActive) {gsap.set(cursor,{x:event.clientX,y:event.clientY});cursorActive=true;}
-      quickX(event.clientX);quickY(event.clientY);cursor.style.opacity=cursorHover?'.25':'1';
+      if (!cursorActive) {
+        // quickTo caches its prior value; seed the start as well after a pause.
+        quickX(event.clientX,event.clientX);quickY(event.clientY,event.clientY);cursorActive=true;
+      } else {quickX(event.clientX);quickY(event.clientY);}
+      cursor.style.opacity=cursorHover?'.25':'1';
     },{passive:true});
     document.addEventListener('pointerover',event=>{
       cursorHover=!!event.target.closest('a,button');

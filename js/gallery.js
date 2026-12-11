@@ -417,10 +417,15 @@
     const match = location.hash.match(/^#(g|case)\/(.+)$/);
     if (match) {
       let id;
-      try { id = decodeURIComponent(match[2]); } catch { return; }
+      try { id = decodeURIComponent(match[2]); }
+      catch {
+        if (viewer) finishClose(false);
+        return;
+      }
       const mode = match[1] === 'case' ? 'case' : 'gallery';
       if (viewer?.mode === mode && viewer.item.id === id) return;
-      openViewer(mode, id, true);
+      // Invalid deep links must not leave a different piece open under this URL.
+      if (!openViewer(mode, id, true) && viewer) finishClose(false);
     } else {
       lastSectionHash = location.hash;
       if (viewer) finishClose(false);

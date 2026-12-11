@@ -41,6 +41,15 @@
   function viewportEffect(target,settings,{anchor=target,factor=1,blurTarget=target,name='viewport'}={}){
     if(!visible(target))return;
     const record={name,target,settings,progress:0};effects.push(record);
+    // Keep one context-owned snapshot for teardown, then update without allocating
+    // a retained gsap.set tween for every ScrollTrigger callback.
+    const initial={};
+    for(const property of ['x','y','rotation','scale'])if(settings[property])initial[property]=gsap.getProperty(target,property);
+    const hasTransform=Object.keys(initial).length>0;
+    if(hasTransform)gsap.set(target,initial);
+    if(settings.blur)gsap.set(blurTarget,{filter:gsap.getProperty(blurTarget,'filter')||'none'});
+    const setTransform=hasTransform?gsap.quickSetter(target,'css'):null;
+    const setBlur=settings.blur?gsap.quickSetter(blurTarget,'filter'):null;
     const apply=self=>{
       const p=Math.round(self.progress*10000)/100;record.progress=p;
       const vars={};
@@ -48,8 +57,8 @@
       if(settings.y)vars.y=transformValue(p,settings.y)*factor;
       if(settings.rotation)vars.rotation=transformValue(p,settings.rotation)*factor;
       if(settings.scale)vars.scale=1+settings.scale.speed*movePoint(p,settings.scale.direction,settings.scale.range)/1000*factor;
-      gsap.set(target,vars);
-      if(settings.blur){const v=settings.blur.level*(1-movePoint(p,settings.blur.direction,settings.blur.range)/100);gsap.set(blurTarget,{filter:`blur(${Math.max(0,v).toFixed(3)}px)`});}
+      setTransform?.(vars);
+      if(settings.blur){const v=settings.blur.level*(1-movePoint(p,settings.blur.direction,settings.blur.range)/100);setBlur(`blur(${Math.max(0,v).toFixed(3)}px)`);}
     };
     const trigger=ScrollTrigger.create({id:`ng-${name}`,trigger:anchor,start:'top bottom',end:'bottom top',onUpdate:apply,onRefresh:apply});
     apply(trigger);
@@ -99,7 +108,22 @@
     };
     const atCenter=sections.filter(([sel])=>{const r=$(sel)?.getBoundingClientRect();return r&&r.top<=innerHeight/2;}).at(-1);
     gsap.set(document.body,{backgroundColor:atCenter?.[1]||sections[0][1]});contrast();
-    sections.forEach(([sel,color])=>{const el=$(sel);if(!el)return;const paint=()=>gsap.to(document.body,{backgroundColor:color,duration:.6,overwrite:true,onUpdate:contrast,onComplete:contrast});ScrollTrigger.create({id:`ng-bg-${el.id||sel}`,trigger:el,start:'top center',end:'bottom center',onEnter:paint,onEnterBack:paint});});
+    const flowContext=gsap.core.context();
+    let backgroundTween;
+    flowContext?.add(()=>()=>backgroundTween?.kill());
+    sections.forEach(([sel,color])=>{
+      const el=$(sel);if(!el)return;
+      const paint=()=>{
+        const animate=()=>{
+          backgroundTween?.kill();
+          backgroundTween=gsap.to(document.body,{backgroundColor:color,duration:.6,overwrite:true,onUpdate:contrast,onComplete:contrast});
+        };
+        // ScrollTrigger context-wraps callbacks. Keep only the active color tween,
+        // rather than retaining every completed transition until the next rebuild.
+        if(flowContext)flowContext.ignore(animate);else animate();
+      };
+      ScrollTrigger.create({id:`ng-bg-${el.id||sel}`,trigger:el,start:'top center',end:'bottom center',onEnter:paint,onEnterBack:paint});
+    });
   }
 
   function build(){
