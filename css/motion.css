@@ -1,5 +1,9 @@
 /* Reference motion layers keep layout, hover, drag and scroll transforms separate. */
 
+/* ScrollTrigger refreshes must measure at the requested scroll position immediately.
+   Override its restored inline smooth behavior while scroll animations are active. */
+html.reference-motion { scroll-behavior: auto !important; }
+
 html[data-camera-preload="loading"]::before,
 #camera-preloader {
   position: fixed;
