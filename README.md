@@ -2,11 +2,11 @@
 
 Static single-page portfolio built with plain HTML, CSS and JavaScript. GSAP and ScrollTrigger are self-hosted; there is no frontend build step.
 
-The December 2026 redesign uses a light blue visual system, the original portfolio content and a transparent portrait collage. It keeps all 165 archive entries, 22 multipage sets, 399 frames and 12 project stories accessible on desktop, tablet and mobile. See `MASTER.md` for the current design direction.
+The December 2026 redesign uses a light blue visual system, the original portfolio content and a transparent portrait collage. It keeps all 165 archive entries, 22 multipage sets, 398 frames and 12 project stories accessible on desktop, tablet and mobile. One consecutive byte-identical MyGov slide was removed. See `MASTER.md` for the current design direction.
 
 ## Run locally
 
-```powershell
+```sh
 npm run serve
 ```
 
@@ -35,13 +35,19 @@ Then open <http://localhost:4173>.
 - `Portfolio/` — optional local raw source tree; Git-ignored and absent from this deployment copy
 - `scripts/build_gallery.py` — refreshes optimized gallery output and removes stale files
 - `scripts/check_assets.py` — checks missing references, raw-source leaks and deploy orphans
+- `scripts/check_collections.cjs` — checks reviewed collection membership, source order, cover alignment, actual image dimensions and adjacent duplicates
+- `tests/gallery.test.cjs` — dependency-free viewer regression tests for collections, navigation boundaries, routes, loading and focus
 - `requirements.txt` — Python dependencies for gallery maintenance
 
 ## Updating the gallery
 
+Selected stories that include decks or carousels use `collections` in `js/data.js`. Each group references complete items from `js/gallery-data.js` by ID. Keep multipage items in separate groups, preserve their original page order, and use the first collection's cover for the story card. Stories containing standalone artwork can retain a curated `gallery` with the card image first.
+
+The viewer's Collection selector switches groups explicitly. Page arrows, arrow keys and swipes stop at the selected collection's edges; they never advance into a different story or deck. The PDF builder removes only consecutive byte-identical rendered pages, preserving later cover reuse and all other page order.
+
 Install the gallery tooling once:
 
-```powershell
+```sh
 python -m pip install -r requirements.txt
 ```
 
@@ -63,3 +69,4 @@ GitHub Pages serves the tracked files directly from the repository. The raw `Por
 
 - `#g/<item-id>` opens a gallery item in the lightbox
 - `#case/<study-id>` opens a featured case study
+- `#case/<study-id>/<collection-number>` opens another collection within a story (1-based; for example, `#case/decks/2` opens Oman)

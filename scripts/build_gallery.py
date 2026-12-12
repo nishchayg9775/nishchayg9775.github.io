@@ -15,6 +15,7 @@ from PIL import Image, ImageOps
 import pillow_heif
 
 from polish_titles import polish_title
+from gallery_pages import deduplicate_consecutive_pages
 
 # Windows consoles default to cp1252; portfolio filenames include Devanagari
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -182,7 +183,7 @@ def render_pdf(src: pathlib.Path, out_dir: pathlib.Path):
             pix.save(dst, jpg_quality=JPG_QUALITY)
             pages.append((dst, pix.width, pix.height))
             print(f"    p{i + 1:02d} {pix.width}x{pix.height}", flush=True)
-    return pages
+    return deduplicate_consecutive_pages(pages)
 
 
 def prune_stale_outputs(items):

@@ -22,6 +22,7 @@
   let lastSectionHash = /^(#g\/|#case\/)/.test(location.hash) ? '#work' : location.hash;
   let previousOverflow = null;
   let touchStart = null;
+  let frameRequest = 0;
 
   const make = (tag, className, text) => {
     const element = doc.createElement(tag);
@@ -29,15 +30,26 @@
     if (text !== undefined) element.textContent = String(text);
     return element;
   };
-  const pagesFor = (item, mode) => {
-    if (mode === 'case') {
-      const gallery = (item.gallery || []).filter(frame => frame?.src);
-      if (gallery.length) return gallery.map(frame => [frame.src, frame.w, frame.h]);
-      const frame = item.hero || item.card;
-      return frame?.img ? [[frame.img, frame.w, frame.h]] : [];
+  const archivePagesFor = item => Array.isArray(item.pages) && item.pages.length ? item.pages : item.cover ? [item.cover] : [];
+  const collectionsFor = (item, mode) => {
+    if (mode !== 'case') return [{ title: item.title, pages: archivePagesFor(item) }];
+    if (item.collections?.length) {
+      // A story may discuss several decks, but each deck keeps its own complete
+      // source sequence. Never interleave handpicked pages from different PDFs.
+      return item.collections.map(collection => {
+        const sources = (collection.items || []).map(id => galleryById.get(id));
+        return {
+          title: collection.title,
+          pages: sources.some(source => !source) ? [] : sources.flatMap(archivePagesFor)
+        };
+      });
     }
-    return Array.isArray(item.pages) && item.pages.length ? item.pages : item.cover ? [item.cover] : [];
+    const gallery = (item.gallery || []).filter(frame => frame?.src);
+    const frame = item.hero || item.card;
+    const pages = gallery.length ? gallery.map(frame => [frame.src, frame.w, frame.h]) : frame?.img ? [[frame.img, frame.w, frame.h]] : [];
+    return [{ title: item.title, pages }];
   };
+  const pagesFor = (item, mode) => collectionsFor(item, mode)[0]?.pages || [];
   const pageWord = item => item.cat === 'carousels' ? 'slides' : 'pages';
 
   function createCard(item, index) {
@@ -143,7 +155,14 @@
   const eyebrow = make('p', 'portfolio-dialog__eyebrow');
   const title = make('h2', 'portfolio-dialog__title');
   title.id = 'portfolio-dialog-title';
-  headingGroup.append(eyebrow, title);
+  const collectionControl = make('label', 'portfolio-dialog__collection-control');
+  collectionControl.hidden = true;
+  collectionControl.htmlFor = 'portfolio-dialog-collection';
+  const collectionSelect = make('select', 'portfolio-dialog__collection-select');
+  collectionSelect.id = 'portfolio-dialog-collection';
+  collectionSelect.setAttribute('aria-label', 'Choose collection');
+  collectionControl.append(make('span', '', 'Collection'), collectionSelect);
+  headingGroup.append(eyebrow, title, collectionControl);
   const actions = make('div', 'portfolio-dialog__actions');
   const infoButton = make('button', 'portfolio-dialog__details-button', 'Project details');
   infoButton.type = 'button';
@@ -211,7 +230,8 @@
   }
   function writeViewerHash(replace = false) {
     if (!viewer) return;
-    const hash = `#${viewer.mode === 'case' ? 'case' : 'g'}/${encodeURIComponent(viewer.item.id)}`;
+    const collection = viewer.mode === 'case' && viewer.collectionIndex > 0 ? `/${viewer.collectionIndex + 1}` : '';
+    const hash = `#${viewer.mode === 'case' ? 'case' : 'g'}/${encodeURIComponent(viewer.item.id)}${collection}`;
     if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](history.state, '', hash);
   }
   function restoreHash() {
@@ -269,18 +289,20 @@
     const [src, width, height] = viewer.pages[viewer.page];
     const current = viewer;
     const frameIndex = viewer.page;
-    image.alt = `${viewer.item.title} — ${viewer.pages.length > 1 ? `page ${viewer.page + 1} of ${viewer.pages.length}` : 'full artwork'}`;
+    const request = ++frameRequest;
+    const collection = viewer.collections[viewer.collectionIndex];
+    image.alt = `${viewer.item.title}${viewer.collections.length > 1 ? ` — ${collection.title}` : ''} — ${viewer.pages.length > 1 ? `page ${viewer.page + 1} of ${viewer.pages.length}` : 'full artwork'}`;
     if (width && height) { image.width = width; image.height = height; }
     media.setAttribute('aria-busy', 'true');
     loading.hidden = false;
     loading.textContent = 'Loading image…';
     image.onload = () => {
-      if (viewer !== current || viewer.page !== frameIndex) return;
+      if (viewer !== current || viewer.page !== frameIndex || request !== frameRequest) return;
       loading.hidden = true;
       media.setAttribute('aria-busy', 'false');
     };
     image.onerror = () => {
-      if (viewer !== current || viewer.page !== frameIndex) return;
+      if (viewer !== current || viewer.page !== frameIndex || request !== frameRequest) return;
       loading.hidden = false;
       loading.textContent = 'This image could not load. Try another page or reopen this piece.';
       media.setAttribute('aria-busy', 'false');
@@ -288,49 +310,63 @@
     image.src = src;
     if (image.complete && image.naturalWidth) image.onload();
     select.value = String(viewer.page);
-    previous.disabled = viewer.page === 0 && viewer.entryIndex === 0;
-    next.disabled = viewer.page === viewer.pages.length - 1 && viewer.entryIndex === viewer.entries.length - 1;
+    previous.disabled = viewer.page === 0;
+    next.disabled = viewer.page === viewer.pages.length - 1;
     pageTotal.textContent = `/ ${String(viewer.pages.length).padStart(2, '0')}`;
-    position.textContent = `${viewer.mode === 'case' ? 'Story' : 'Piece'} ${viewer.entryIndex + 1} of ${viewer.entries.length} · ${viewer.pages.length > 1 ? `Page ${viewer.page + 1}` : 'Full artwork'}`;
+    position.textContent = `${viewer.collections.length > 1 ? `${collection.title} · ` : ''}${viewer.pages.length > 1 ? `Page ${viewer.page + 1} of ${viewer.pages.length}` : 'Full artwork'}`;
     // Only warm the adjacent full-resolution image, not the entire collection.
     const following = viewer.pages[viewer.page + 1];
     if (following) { const preload = new Image(); preload.src = following[0]; }
   }
 
-  function updateEntry(item, page = 0) {
+  function selectCollection(index) {
+    if (!viewer?.collections[index]?.pages.length) return;
+    viewer.collectionIndex = index;
+    viewer.pages = viewer.collections[index].pages;
+    viewer.page = 0;
+    collectionSelect.value = String(index);
+    const options = doc.createDocumentFragment();
+    viewer.pages.forEach((frame, page) => {
+      const option = make('option', '', String(page + 1).padStart(2, '0'));
+      option.value = String(page);
+      options.append(option);
+    });
+    select.replaceChildren(options);
+    renderFrame();
+  }
+
+  function updateEntry(item, collectionIndex = 0) {
     if (!viewer) return;
     viewer.item = item;
-    viewer.pages = pagesFor(item, viewer.mode);
-    viewer.page = Math.min(Math.max(page, 0), Math.max(viewer.pages.length - 1, 0));
-    viewer.entryIndex = viewer.entries.findIndex(entry => entry.id === item.id);
+    viewer.collections = collectionsFor(item, viewer.mode);
     eyebrow.textContent = viewer.mode === 'case' ? [item.client, item.year].filter(Boolean).join(' · ') : categoryNames[item.cat] || 'From the archive';
     title.textContent = item.title;
     infoButton.textContent = viewer.mode === 'case' ? 'Project details' : 'About this piece';
     const options = doc.createDocumentFragment();
-    viewer.pages.forEach((frame, index) => {
-      const option = make('option', '', String(index + 1).padStart(2, '0'));
+    viewer.collections.forEach((collection, index) => {
+      const option = make('option', '', `${collection.title} · ${collection.pages.length} ${collection.pages.length === 1 ? 'image' : 'pages'}`);
       option.value = String(index);
       options.append(option);
     });
-    select.replaceChildren(options);
+    collectionSelect.replaceChildren(options);
+    collectionControl.hidden = viewer.collections.length < 2;
+    selectCollection(collectionIndex);
     fillDetails();
     details.scrollTop = 0;
-    renderFrame();
   }
 
-  function openViewer(mode, id, fromHash = false) {
+  function openViewer(mode, id, fromHash = false, collectionIndex = 0) {
     const item = (mode === 'case' ? projectById : galleryById).get(id);
-    if (!item || !pagesFor(item, mode).length) return false;
+    if (!item || !collectionsFor(item, mode)[collectionIndex]?.pages.length) return false;
     if (!viewer) {
       returnFocus = doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
       if (!/^(#g\/|#case\/)/.test(location.hash)) lastSectionHash = location.hash;
     }
-    const entries = mode === 'case' ? projects.filter(entry => pagesFor(entry, mode).length) : (filteredItems.some(entry => entry.id === id) ? filteredItems : items);
-    viewer = { mode, item, entries, entryIndex: 0, pages: [], page: 0 };
+    viewer = { mode, item, collections: [], collectionIndex, pages: [], page: 0 };
     details.hidden = true;
     infoButton.setAttribute('aria-expanded', 'false');
     dialog.classList.remove('is-details-open');
-    updateEntry(item);
+    updateEntry(item, collectionIndex);
     lockBody();
     if (!dialog.open) dialog.showModal();
     if (!fromHash) writeViewerHash();
@@ -360,11 +396,8 @@
       renderFrame();
       return;
     }
-    const entry = viewer.entries[viewer.entryIndex + direction];
-    if (!entry) return;
-    const target = direction < 0 ? pagesFor(entry, viewer.mode).length - 1 : 0;
-    updateEntry(entry, target);
-    writeViewerHash(true);
+    // Page arrows and swipes stay inside the opened collection. Other decks
+    // are selected explicitly, never presented as the next slide of this one.
   }
 
   previous.addEventListener('click', () => move(-1));
@@ -373,6 +406,10 @@
     if (!viewer) return;
     viewer.page = Number(select.value);
     renderFrame();
+  });
+  collectionSelect.addEventListener('change', () => {
+    selectCollection(Number(collectionSelect.value));
+    writeViewerHash(true);
   });
   infoButton.addEventListener('click', () => {
     const expanded = infoButton.getAttribute('aria-expanded') !== 'true';
@@ -414,7 +451,7 @@
   });
 
   function readRoute() {
-    const match = location.hash.match(/^#(g|case)\/(.+)$/);
+    const match = location.hash.match(/^#(g|case)\/([^/]+)(?:\/(\d+))?$/);
     if (match) {
       let id;
       try { id = decodeURIComponent(match[2]); }
@@ -423,9 +460,11 @@
         return;
       }
       const mode = match[1] === 'case' ? 'case' : 'gallery';
-      if (viewer?.mode === mode && viewer.item.id === id) return;
+      const collectionIndex = match[3] ? Number(match[3]) - 1 : 0;
+      if (mode !== 'case' && match[3]) { if (viewer) finishClose(false); return; }
+      if (viewer?.mode === mode && viewer.item.id === id && viewer.collectionIndex === collectionIndex) return;
       // Invalid deep links must not leave a different piece open under this URL.
-      if (!openViewer(mode, id, true) && viewer) finishClose(false);
+      if (!openViewer(mode, id, true, collectionIndex) && viewer) finishClose(false);
     } else {
       lastSectionHash = location.hash;
       if (viewer) finishClose(false);

@@ -4,8 +4,9 @@
   "description": "Portfolio site for Nishchay Gupta, senior graphic designer. Static site, no build step.",
   "private": true,
   "scripts": {
-    "serve": "python -m http.server 4173",
-    "build:gallery": "python scripts/build_gallery.py",
-    "check": "python scripts/check_assets.py"
+    "serve": "python3 -m http.server 4173",
+    "build:gallery": "python3 scripts/build_gallery.py",
+    "check": "python3 scripts/check_assets.py && node scripts/check_collections.cjs && node tests/gallery.test.cjs",
+    "test": "node tests/gallery.test.cjs"
   }
 }

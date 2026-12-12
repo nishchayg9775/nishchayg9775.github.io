@@ -70,7 +70,7 @@ html[data-camera-preload="playing"] .hero-layer-image {
 }
 @keyframes camera-name-in {
   from { opacity: 0; clip-path: inset(0 100% 0 0); }
-  to { opacity: 1; clip-path: inset(0 0 0 0); }
+  to { opacity: .5; clip-path: inset(0 0 0 0); }
 }
 @keyframes camera-portrait-in {
   from { opacity: 0; clip-path: inset(9% 0 12% 0); translate: 0 28px; }
@@ -124,6 +124,7 @@ html[data-camera-preload="playing"] .hero-layer-image {
 }
 
 .archive-sticky h2, .archive-sticky h2 > span { color: #6B86C7; }
+.hero-name, #archive-title { opacity: .5; }
 .archive-explore-placeholder {
   display: inline-flex;
   gap: 20px;

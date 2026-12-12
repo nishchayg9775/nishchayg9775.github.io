@@ -28,4 +28,8 @@ Transparent-stage copy, including the clients row, uses background-aware foregro
 
 ## Sources
 
-index.html and css/styles.css define layout. js/main.js handles rendering/navigation/preferences. js/motion.js and css/motion.css own scroll/text/background choreography and cleanup. js/kinetics.js and css/kinetics.css own hover, cursor, drag and inertia. js/profile-data.js preserves profile copy. js/gallery.js and css/gallery.css own archive browsing and dialogs. Original js/data.js and js/gallery-data.js remain unchanged. GSAP3.13.0 plugins are pinned and self-hosted under js/vendor.
+index.html and css/styles.css define layout. js/main.js handles rendering/navigation/preferences. js/motion.js and css/motion.css own scroll/text/background choreography and cleanup. js/kinetics.js and css/kinetics.css own hover, cursor, drag and inertia. js/profile-data.js preserves profile copy. js/gallery.js and css/gallery.css own archive browsing and dialogs. js/data.js holds case narratives and references complete archive collections from generated js/gallery-data.js. GSAP3.13.0 plugins are pinned and self-hosted under js/vendor.
+
+## Collection integrity
+
+Deck and carousel stories use explicit, separately named collections with complete source page order. The Decks story opens PayAgency first; Poster Lab opens all eight All In sports posters before the user explicitly selects a separate product poster. Page arrows, keys and swipes remain inside the selected collection. Collection deep links preserve the selected group across refresh. Use scripts/check_collections.cjs and tests/gallery.test.cjs to guard membership, covers, order, boundaries and loading/focus behavior. The PDF renderer removes only consecutive byte-identical output pages; the current archive has 165 entries and 398 frames after removing one duplicate MyGov slide.

@@ -28,9 +28,12 @@
 .portfolio-dialog::backdrop{background:#11254BD9}
 .portfolio-dialog *{box-sizing:border-box}
 .portfolio-dialog__header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:98px;padding:20px 36px;border-bottom:1px solid #D8E3F2;background:#FFFFFF}
-.portfolio-dialog__heading{min-width:0}
+.portfolio-dialog__heading{min-width:0;flex:1}
 .portfolio-dialog__eyebrow{margin:0 0 6px;color:#61708D;font-size:12px;font-weight:500;line-height:1.3}
 .portfolio-dialog__title{max-width:850px;margin:0;color:#11254B;font-size:clamp(17px,1.9vw,27px);font-weight:600;line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
+.portfolio-dialog__collection-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;max-width:560px;margin-top:12px;color:#61708D;font-size:12px;line-height:1.3}
+.portfolio-dialog__collection-control[hidden]{display:none}
+.portfolio-dialog__collection-select{display:block;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #D8E3F2;border-radius:10px;background:#FFFFFF;color:#11254B;font-size:13px;text-overflow:ellipsis;cursor:pointer}
 .portfolio-dialog__actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .portfolio-dialog button,.portfolio-dialog select{font-family:inherit}
 .portfolio-dialog__details-button{min-height:44px;padding:10px 16px;border:1px solid #D8E3F2;border-radius:99px;background:#fff;color:#11254B;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
@@ -93,6 +96,8 @@
  .portfolio-dialog__header{align-items:flex-start;min-height:108px;padding:16px;gap:12px}
  .portfolio-dialog__title{font-size:17px;line-height:1.25}
  .portfolio-dialog__eyebrow{font-size:10px;margin-bottom:6px}
+ .portfolio-dialog__collection-control{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:10px;font-size:10px}
+ .portfolio-dialog__collection-select{font-size:12px;padding:8px 6px}
  .portfolio-dialog__actions{flex-direction:column-reverse;align-items:flex-end;gap:6px}
  .portfolio-dialog__details-button{min-height:34px;padding:7px 10px;font-size:10px}
  .portfolio-dialog__close{min-height:36px;padding:5px 8px 5px 12px;font-size:11px;gap:6px}

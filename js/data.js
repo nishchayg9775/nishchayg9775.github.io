@@ -37,8 +37,8 @@ window.NG_DATA = {
         { num: 1, suffix: '', label: 'Designer, end to end' }
       ],
       gallery: [
-        { src: 'assets/work/para-03.jpg', w: 1080, h: 1350 },
         { src: 'assets/work/para-02.jpg', w: 1080, h: 1350 },
+        { src: 'assets/work/para-03.jpg', w: 1080, h: 1350 },
         { src: 'assets/work/para-01.jpg', w: 1080, h: 1350 },
         { src: 'assets/work/para-06.jpg', w: 1080, h: 1350 }
       ]
@@ -68,8 +68,8 @@ window.NG_DATA = {
         { num: 43, suffix: '', label: 'Page brand guide' }
       ],
       gallery: [
-        { src: 'assets/work/pyx-adfailed.jpg', w: 1400, h: 1750 },
         { src: 'assets/work/pyx-yoga.jpg', w: 1400, h: 1750 },
+        { src: 'assets/work/pyx-adfailed.jpg', w: 1400, h: 1750 },
         { src: 'assets/work/pyx-mothers.jpg', w: 1080, h: 1350 },
         { src: 'assets/work/pyx-fathers.jpg', w: 1200, h: 1500 },
         { src: 'assets/work/pyx-growbold.jpg', w: 1200, h: 1500 },
@@ -88,29 +88,24 @@ window.NG_DATA = {
       categoryLabel: 'National Campaign',
       tags: ['Campaign system', 'Data storytelling', 'Illustration direction', 'Social'],
       role: 'Concept, design system & art direction',
-      deliverables: 'Three carousel systems, 33 slides',
+      deliverables: 'Three carousel systems, 32 slides',
       tools: 'Photoshop · Illustrator · AI imagery (art-directed)',
       industry: 'Government & public communication',
-      card: { img: 'assets/work/mygov-nari-cover.jpg', w: 1400, h: 1750 },
-      hero: { img: 'assets/work/mygov-12-water.jpg', w: 1400, h: 1750, ar: '4 / 3' },
+      card: { img: "assets/gallery/carousels-mygov-narishakti/p01.jpg", w: 1280, h: 1600 },
+      hero: { img: "assets/gallery/carousels-mygov-narishakti/p01.jpg", w: 1280, h: 1600 },
       sub: 'Twelve years of dry government statistics, made human at Instagram scale — a before/after diptych engine, a data-dense scheme explainer, and a folk-modern character system for Nari Shakti.',
       brief: 'Government communication has the hardest creative constraint there is: the numbers matter, the audience is everyone, and the format is a thumb-scroll. The 12 Saal campaign needed policy achievements to land emotionally without losing factual weight.',
       approach: 'Three systems, one campaign. A strict grayscale-to-color diptych grid turns “then vs now” into a single glance — a woman’s daily water walk against her tap at home. A louder infographic kit compresses fourteen welfare schemes into swipeable stat frames. And for women-led development, generative illustration art-directed into one consistent Madhubani-adjacent character world — “She’s a Drone Didi” — with hand-lettered numerals.',
-      outcome: 'One campaign language flexing across three registers — emotional, informational, celebratory — with zero layout drift across 33 slides. Proof that systems thinking, not decoration, is what makes national-scale content hold together.',
+      outcome: 'One campaign language flexing across three registers — emotional, informational, celebratory — with zero layout drift across 32 slides. Proof that systems thinking, not decoration, is what makes national-scale content hold together.',
       stats: [
         { num: 3, suffix: '', label: 'Carousel systems' },
-        { num: 33, suffix: '', label: 'Slides, one language' },
+        { num: 32, suffix: '', label: 'Slides, one language' },
         { num: 14, suffix: '', label: 'Schemes made scannable' }
       ],
-      gallery: [
-        { src: 'assets/work/mygov-nari-cover.jpg', w: 1400, h: 1750 },
-        { src: 'assets/work/mygov-12-water.jpg', w: 1400, h: 1750 },
-        { src: 'assets/work/mygov-nari-drone.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/mygov-12-odf.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/mygov-12ii-cover.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/mygov-12ii-eshram.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/mygov-nari-officer.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/mygov-12-cover.jpg', w: 1200, h: 1500 }
+      collections: [
+        { title: "Nari Shakti", items: ["carousels-mygov-narishakti"] },
+        { title: "12 Saal", items: ["carousels-mygov-12-saal"] },
+        { title: "12 Saal II", items: ["carousels-mygov-12-saal-ii"] }
       ]
     },
     {
@@ -126,8 +121,8 @@ window.NG_DATA = {
       deliverables: 'Nine-slide case-study carousel',
       tools: 'Figma · Photoshop · Illustrator',
       industry: 'Fintech — payments infrastructure',
-      card: { img: 'assets/work/jus-hub.jpg', w: 1400, h: 1750 },
-      hero: { img: 'assets/work/jus-cover.jpg', w: 1400, h: 1750, ar: '4 / 3' },
+      card: { img: "assets/gallery/carousels-juspay/p01.jpg", w: 1280, h: 1600 },
+      hero: { img: "assets/gallery/carousels-juspay/p01.jpg", w: 1280, h: 1600 },
       sub: 'How Juspay powers Chennai One, India’s first unified mobility app — reconciliation engines and split settlements turned into a story a non-technical reader follows in one scroll.',
       brief: 'Payment infrastructure is genuinely hard to explain: uptime numbers, settlement flows, in-app UPI. The challenge was structural — build a swipeable narrative where every slide earns the next, and the architecture diagrams read as effortlessly as the headlines.',
       approach: 'A challenge → proof → architecture arc across nine slides, carried by a reusable component kit: dual-logo headers, stat cards, part-banners, node diagrams. One confident royal blue, white cards with real breathing room, and a tactile chip-and-dial hero render as the centerpiece. Restraint as a feature.',
@@ -137,11 +132,8 @@ window.NG_DATA = {
         { num: 4, suffix: '', label: 'Product deep-dives' },
         { num: 1, suffix: '', label: 'Confident blue' }
       ],
-      gallery: [
-        { src: 'assets/work/jus-cover.jpg', w: 1400, h: 1750 },
-        { src: 'assets/work/jus-hub.jpg', w: 1400, h: 1750 },
-        { src: 'assets/work/jus-stats.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/jus-recon.jpg', w: 1200, h: 1500 }
+      collections: [
+        { title: "Juspay · Chennai One", items: ["carousels-juspay"] }
       ]
     },
     {
@@ -185,28 +177,25 @@ window.NG_DATA = {
       categoryLabel: 'Art Direction Range',
       tags: ['Art direction', 'Content system', 'Brand storytelling', 'Series design'],
       role: 'Art direction & design, full series',
-      deliverables: 'Five brand-story carousels, 34 slides',
+      deliverables: 'Five brand-story carousels, 35 slides',
       tools: 'Photoshop · Illustrator · AI compositing',
       industry: 'Finance & business media',
-      card: { img: 'assets/work/eng-satoshi-cover.jpg', w: 1400, h: 1750 },
-      hero: { img: 'assets/work/eng-nvidia.jpg', w: 1400, h: 1750, ar: '4 / 3' },
+      card: { img: "assets/gallery/carousels-satoshi-nakamoto-case-study/p01.jpg", w: 1280, h: 1600 },
+      hero: { img: "assets/gallery/carousels-satoshi-nakamoto-case-study/p01.jpg", w: 1280, h: 1600 },
       sub: 'Same masthead, same information architecture — five completely different visual worlds. Satoshi as true-crime documentary, NVIDIA as print editorial, Blinkit vs Zepto as finance-meme warfare.',
       brief: 'A weekly brand-story series lives or dies on one question: can the format stay recognizable while every episode feels invented for its subject? The brief was a repeatable carousel engine with a bespoke skin per company.',
       approach: 'The engine stays fixed — cover hook, snapshot, financials, strategy, sources. The world rebuilds each time: distressed parchment and code-rain for Bitcoin’s anonymous creator; paper-texture sage and NVIDIA green set like a magazine cover story; laser-eyed founders and torn paper for the quick-commerce war; heritage duotone for a 130-year-old tea brand.',
       outcome: 'Thirty-four slides across five brands proving the skill that matters most in content design: inventing a visual language on schedule, not just executing an existing one.',
       stats: [
         { num: 5, suffix: '', label: 'Brands, five worlds' },
-        { num: 34, suffix: '', label: 'Slides on one engine' }
+        { num: 35, suffix: '', label: 'Slides on one engine' }
       ],
-      gallery: [
-        { src: 'assets/work/eng-satoshi-cover.jpg', w: 1400, h: 1750 },
-        { src: 'assets/work/eng-nvidia.jpg', w: 1400, h: 1750 },
-        { src: 'assets/work/eng-satoshi-born.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/eng-blinkit.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/eng-race.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/eng-satoshi-ahead.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/eng-magicpin.jpg', w: 1200, h: 1498 },
-        { src: 'assets/work/eng-waghbakri.jpg', w: 1200, h: 1500 }
+      collections: [
+        { title: "Satoshi Nakamoto", items: ["carousels-satoshi-nakamoto-case-study"] },
+        { title: "Nvidia", items: ["carousels-nvidia-case-study"] },
+        { title: "Blinkit vs Zepto", items: ["carousels-blinkit-vc-zepto-case-study"] },
+        { title: "Magicpin", items: ["carousels-magicpin-case-study"] },
+        { title: "Wagh Bakri", items: ["carousels-wagh-bakri-case-study"] }
       ]
     },
     {
@@ -222,8 +211,8 @@ window.NG_DATA = {
       deliverables: '131 pages across five decks',
       tools: 'Illustrator · Photoshop · Figma',
       industry: 'Fintech — India, UAE, Oman',
-      card: { img: 'assets/work/deck-payagency-cover.jpg', w: 1400, h: 990, size: 'wide' },
-      hero: { img: 'assets/work/deck-oman-map.jpg', w: 1400, h: 1981, ar: '3 / 2' },
+      card: { img: "assets/gallery/decks-transforming-fintech-partnerships-beyond-payments-1/p01.jpg", w: 1600, h: 1132 },
+      hero: { img: "assets/gallery/decks-transforming-fintech-partnerships-beyond-payments-1/p01.jpg", w: 1600, h: 1132 },
       sub: 'From a 44-page market-entry whitepaper for Oman’s banking stakeholders to a warm editorial pitch that refuses the dark-fintech cliché — decks designed to be read, not survived.',
       brief: 'Thirty-five decks taught me one thing: the deck is never the product, the decision is. These five — a nation-scale market proposal, a brand guideline, a BaaS sales deck, an enterprise sales narrative and a partner-growth pitch — each needed a different kind of persuasion.',
       approach: 'Consulting-grade information design where the audience is a central bank: annotated country maps, comparison tables, framework diagrams sustained across 44 pages. Component languages where the audience is a buyer: glass cards, red pill headers, one 3D metaphor per slide. And for PayAgency, the deliberate counter-move — cream canvas, cobalt and amber, a bespoke infographic invented per slide.',
@@ -233,19 +222,12 @@ window.NG_DATA = {
         { num: 5, suffix: '', label: 'Decks, five audiences' },
         { num: 3, suffix: '', label: 'Markets — IN · AE · OM' }
       ],
-      gallery: [
-        { src: 'assets/work/deck-oman-map.jpg', w: 1400, h: 1981 },
-        { src: 'assets/work/deck-payagency-cover.jpg', w: 1400, h: 990, full: true },
-        { src: 'assets/work/deck-oman-framework.jpg', w: 1200, h: 1698 },
-        { src: 'assets/work/deck-oman-swot.jpg', w: 1200, h: 1698 },
-        { src: 'assets/work/deck-payagency-pendulum.jpg', w: 1200, h: 849 },
-        { src: 'assets/work/deck-payagency-pricing.jpg', w: 1200, h: 849 },
-        { src: 'assets/work/deck-pyx-flow.jpg', w: 1400, h: 788, full: true },
-        { src: 'assets/work/deck-brand-grid.jpg', w: 1200, h: 849 },
-        { src: 'assets/work/deck-brand-color.jpg', w: 1200, h: 849 },
-        { src: 'assets/work/deck-brand-billboard.jpg', w: 1200, h: 849 },
-        { src: 'assets/work/deck-baas-cover.jpg', w: 1200, h: 675 },
-        { src: 'assets/work/deck-pyx-stadium.jpg', w: 1200, h: 675 }
+      collections: [
+        { title: "PayAgency · Beyond Payments", items: ["decks-transforming-fintech-partnerships-beyond-payments-1"] },
+        { title: "Oman Deck", items: ["decks-oman-deck"] },
+        { title: "Payomatix Brand Guide", items: ["decks-payomatix-brand-guide-2"] },
+        { title: "Payomatix", items: ["decks-payomatix"] },
+        { title: "Payomatix BaaS", items: ["decks-payomatix-baas-deck-compressed"] }
       ]
     },
     {
@@ -261,8 +243,8 @@ window.NG_DATA = {
       deliverables: 'Eleven-poster concept series',
       tools: 'Photoshop · Illustrator',
       industry: 'Sport & consumer culture (spec)',
-      card: { img: 'assets/work/pl-allin-match.jpg', w: 1400, h: 933, size: 'wide' },
-      hero: { img: 'assets/work/pl-allin-push.jpg', w: 1300, h: 867, ar: '3 / 2' },
+      card: { img: "assets/gallery/carousels-all-in-bold-sports-action-poster-series/p01.jpg", w: 1600, h: 1067 },
+      hero: { img: "assets/gallery/carousels-all-in-bold-sports-action-poster-series/p01.jpg", w: 1600, h: 1067 },
       sub: 'The gym where the client work stays sharp: an eight-sport typographic engine plus concept posters for iPhone, Nike and Crocs. One system, full volume.',
       brief: 'Client work rewards restraint; posters reward conviction. This series is the standing self-brief — take one typographic idea and push it through eight sports and three products without the system cracking.',
       approach: 'The All In series threads warped acid-yellow display type behind and in front of athletes — MATCH POINT, PUSH FWD, BALL LIFE — with a fixed grid of ticker mantras, glyphs and barcodes holding eight wildly different photos together. The product posters flex the same muscle: a low-angle REJECT BOREDOM iPhone frame, liquid-chrome Nike type over wet terrain, a tonal slate-blue Crocs study.',
@@ -272,14 +254,11 @@ window.NG_DATA = {
         { num: 8, suffix: '', label: 'Sports, one grid' },
         { num: 1, suffix: '', label: 'Type engine' }
       ],
-      gallery: [
-        { src: 'assets/work/pl-allin-match.jpg', w: 1400, h: 933, full: true },
-        { src: 'assets/work/pl-apple.jpg', w: 1080, h: 1350 },
-        { src: 'assets/work/pl-nike.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/pl-allin-push.jpg', w: 1300, h: 867 },
-        { src: 'assets/work/pl-allin-ride.jpg', w: 1300, h: 867 },
-        { src: 'assets/work/pl-crocs.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/pl-allin-ball.jpg', w: 1300, h: 867, full: true }
+      collections: [
+        { title: "All In · Sports poster series", items: ["carousels-all-in-bold-sports-action-poster-series"] },
+        { title: "Apple · Reject Boredom", items: ["new-work-apple-poster-2"] },
+        { title: "Nike · Shoe poster", items: ["new-work-nike-shoe-poster3x"] },
+        { title: "Crocs · Concept poster", items: ["new-work-crocs-poster3x"] }
       ]
     },
     {
@@ -327,8 +306,8 @@ window.NG_DATA = {
       deliverables: 'Eight-concept ad system',
       tools: 'Photoshop · Midjourney · Firefly',
       industry: 'Renewable energy — West Africa',
-      card: { img: 'assets/work/sol-power.jpg', w: 1080, h: 1350 },
-      hero: { img: 'assets/work/sol-combine.jpg', w: 1200, h: 1500, ar: '4 / 3' },
+      card: { img: "assets/gallery/carousels-solarux-ad-posters/p01.jpg", w: 1280, h: 1600 },
+      hero: { img: "assets/gallery/carousels-solarux-ad-posters/p01.jpg", w: 1280, h: 1600 },
       sub: 'Performance marketing in its purest form: one brand system, one enquiry footer, eight distinct visual hooks built to be tested against each other.',
       brief: 'A solar company selling against unreliable grid power needed ad concepts for a market where the pain is daily and literal. Not one hero ad — a testable spread of hooks.',
       approach: 'Eight concepts on one chassis: a solar farm shaped like a power button, a fuel pump wrapped in panels, a drone delivering light to a blacked-out city. AI-generated scene-building, art-directed into the brand’s lime-and-azure system, with the layout grid and enquiry footer never moving — so performance data compares hooks, not layouts.',
@@ -337,10 +316,8 @@ window.NG_DATA = {
         { num: 8, suffix: '', label: 'Hooks on one chassis' },
         { num: 1, suffix: '', label: 'Footer system' }
       ],
-      gallery: [
-        { src: 'assets/work/sol-power.jpg', w: 1080, h: 1350 },
-        { src: 'assets/work/sol-pump.jpg', w: 1080, h: 1350 },
-        { src: 'assets/work/sol-combine.jpg', w: 1200, h: 1500, full: true }
+      collections: [
+        { title: "Solarux · Ad poster series", items: ["carousels-solarux-ad-posters"] }
       ]
     },
     {
@@ -393,8 +370,8 @@ window.NG_DATA = {
       deliverables: 'Positioning series, five art directions',
       tools: 'Midjourney · Photoshop · Firefly',
       industry: 'Creator economy',
-      card: { img: 'assets/work/me-taste.jpg', w: 1200, h: 1500 },
-      hero: { img: 'assets/work/me-taste.jpg', w: 1200, h: 1500, ar: '4 / 3' },
+      card: { img: "assets/gallery/carousels-personal-branding-posts/p01.jpg", w: 1280, h: 1600 },
+      hero: { img: "assets/gallery/carousels-personal-branding-posts/p01.jpg", w: 1280, h: 1600 },
       sub: 'One thesis — as AI automates execution, taste becomes the advantage — stress-tested across five completely different visual worlds, with myself as the test subject.',
       brief: 'The hardest client is the one whose taste you can’t hide behind. This series had one rule: each post argues the same idea, and no two posts share an art direction.',
       approach: 'An editorial studio portrait on a throne of CRT monitors for “Taste Is Becoming the Advantage.” A cosmic light-burst manifesto in violet. An olive-toned desk scene with glass stat chips. Every frame AI-composited, hand-finished, and typeset with Swiss discipline — the thesis proven by its own production method.',
@@ -403,10 +380,8 @@ window.NG_DATA = {
         { num: 1, suffix: '', label: 'Thesis' },
         { num: 5, suffix: '', label: 'Art directions' }
       ],
-      gallery: [
-        { src: 'assets/work/me-taste.jpg', w: 1200, h: 1500 },
-        { src: 'assets/work/me-neon.jpg', w: 1080, h: 1350 },
-        { src: 'assets/work/me-olive.jpg', w: 1200, h: 1500 }
+      collections: [
+        { title: "Personal branding series", items: ["carousels-personal-branding-posts"] }
       ]
     }
   ]
