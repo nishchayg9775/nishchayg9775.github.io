@@ -237,7 +237,7 @@ function assertUnchangedAtBoundary(h, direction) {
 test('every archive item renders every canonical frame, with bounded navigation', () => {
   const h = createHarness();
   let frameCount = 0;
-  assert.equal(h.items.length, 165);
+  assert.equal(h.items.length, 184);
   for (const item of h.items) {
     const pages = archivePages(item);
     assert.equal(h.api.openGallery(item.id), true);
@@ -253,13 +253,13 @@ test('every archive item renders every canonical frame, with bounded navigation'
     assertUnchangedAtBoundary(h, 1);
     h.close();
   }
-  assert.equal(frameCount, 398, 'Reviewed archive excludes the duplicate MyGov export');
+  assert.equal(frameCount, 417);
 });
 
 test('every story collection renders all canonical pages in order, never interleaving', () => {
   const h = createHarness();
   let frameCount = 0, collectionCount = 0;
-  assert.equal(h.projects.length, 12);
+  assert.equal(h.projects.length, 13);
   for (const project of h.projects) {
     const collections = expectedCollections(h, project);
     assert.equal(h.api.openCase(project.id), true);
@@ -284,8 +284,8 @@ test('every story collection renders all canonical pages in order, never interle
     }
     h.close();
   }
-  assert.equal(collectionCount, 25, '20 explicit groups and five curated story galleries');
-  assert.equal(frameCount, 263);
+  assert.equal(collectionCount, 26, '21 explicit groups and five curated story galleries');
+  assert.equal(frameCount, 282);
 });
 
 test('reported cards open the correct complete PayAgency deck and MATCH POINT sports series', () => {
@@ -522,8 +522,8 @@ test('all categories/counts/show-more remain correct and move keyboard focus to 
   h.click(h.find('#gallery-more'));
   assert.equal(h.find('#gallery-grid').children.length, 36);
   assert.equal(h.document.activeElement, h.find('#gallery-grid').children[18].querySelector('button'));
-  for (let n = 0; n < 8; n++) h.click(h.find('#gallery-more'));
-  assert.equal(h.find('#gallery-grid').children.length, 165);
+  for (let shown = 36; shown < h.items.length; shown += 18) h.click(h.find('#gallery-more'));
+  assert.equal(h.find('#gallery-grid').children.length, h.items.length);
   assert.equal(h.find('#gallery-more').hidden, true);
   for (const [id] of h.window.NG_GALLERY.categories) {
     h.api.filter(id);

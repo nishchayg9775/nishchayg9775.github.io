@@ -25,7 +25,7 @@
   $$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
 
   // A short selection sets the scene; every piece remains in the full archive.
-  const collage=(P.collage||gallery.slice(0,18)).slice(0,16);
+  const collage=(P.collage||gallery).slice(0,19);
   const columns=Array.from({length:4},()=>[]);
   collage.forEach((item,i)=>columns[i%4].push(item));
   put('#archive-collage',columns.map((items,col)=>`<div class="collage-column" data-collage-column="${col}">${items.map(item=>`<button type="button" class="collage-piece" data-open-gallery="${esc(item.id)}" aria-label="Open ${esc(item.title)}"><img src="${esc(item.cover[0])}" width="${item.cover[1]}" height="${item.cover[2]}" alt="${esc(item.title)}" loading="lazy" decoding="async"><span class="collage-label">${esc(item.title)} ↗</span></button>`).join('')}</div>`).join(''));
@@ -35,7 +35,7 @@
   const toolLogos={'Adobe Photoshop':'assets/tools/photoshop.svg','Adobe Illustrator':'assets/tools/illustrator.svg','Figma':'assets/tools/figma.svg','CorelDRAW':'assets/tools/coreldraw.svg','Midjourney':'assets/tools/midjourney.svg','Adobe Firefly':'assets/tools/firefly.png','ChatGPT':'assets/tools/chatgpt.svg','Canva':'assets/tools/canva.svg','Claude':'assets/tools/claude.svg','Meta':'assets/tools/meta.svg'};
   const tools=P.tools||[{name:'Adobe Photoshop',short:'Ps'},{name:'Adobe Illustrator',short:'Ai'},{name:'Figma',short:'Fg'},{name:'CorelDRAW',short:'Cd'},{name:'Midjourney',short:'Mj'},{name:'Adobe Firefly',short:'Fi'},{name:'ChatGPT',short:'GPT'},{name:'Canva',short:'Ca'},{name:'Claude',short:'Cl'},{name:'Meta',short:'M'}];
   put('#tool-stage',tools.map((t,i)=>{const [x,y,r]=toolPositions[i%toolPositions.length], [bg,ink]=toolColors[i%toolColors.length];return `<button type="button" class="tool-card" style="--x:${x}%;--y:${y}%;--r:${r}deg;--tool-bg:${bg};--tool-ink:${ink}" aria-label="${esc(t.name)}. Drag to move, or use arrow keys." data-tool="${i}"><span class="tool-symbol"><img class="tool-logo" src="${esc(toolLogos[t.name])}" width="96" height="96" alt="" draggable="false" decoding="async"></span><span class="tool-label">${esc(t.name)}</span></button>`;}).join(''));
-  const storyOrder=['parachute','payomatix','mygov','juspay','decks','posterlab'];
+  const storyOrder=['univest','parachute','payomatix','mygov','juspay','decks','posterlab'];
   const ordered=[...storyOrder.map(id=>projects.find(p=>p.id===id)).filter(Boolean),...projects.filter(p=>!storyOrder.includes(p.id))];
   let expandedStories=false;
   const renderStories=()=>{

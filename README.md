@@ -2,7 +2,7 @@
 
 Static single-page portfolio built with plain HTML, CSS and JavaScript. GSAP and ScrollTrigger are self-hosted; there is no frontend build step.
 
-The December 2026 redesign uses a light blue visual system, the original portfolio content and a transparent portrait collage. It keeps all 165 archive entries, 22 multipage sets, 398 frames and 12 project stories accessible on desktop, tablet and mobile. One consecutive byte-identical MyGov slide was removed. See `MASTER.md` for the current design direction.
+The December 2026 redesign uses a light blue visual system, the original portfolio content and a transparent portrait collage. It includes 184 archive entries, 22 multipage sets, 417 frames and 13 project stories. See `MASTER.md` for the current design direction.
 
 ## Run locally
 
@@ -59,7 +59,7 @@ Then:
 4. Run `npm run check`.
 5. Update the `gallery-data.js` query version in `index.html` when deploying.
 
-The gallery builder is an optional maintenance tool. It requires a local `Portfolio/` source tree, refreshes changed outputs, regenerates the data manifest and prunes generated images that are no longer referenced.
+The gallery builder is an optional maintenance tool. It requires a local `Portfolio/` source tree, refreshes changed outputs, regenerates the data manifest and prunes generated images that are no longer referenced. Published imports such as the 19 Univest Behance creatives are recorded in `scripts/gallery-imports.json` and retained during rebuilds.
 
 ## Deploying
 

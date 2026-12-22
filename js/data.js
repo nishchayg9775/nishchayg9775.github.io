@@ -13,6 +13,37 @@ window.NG_DATA = {
   ],
   projects: [
     {
+      id: 'univest',
+      featured: true,
+      title: 'Performance Ad Creatives for a Fintech App',
+      client: 'Univest',
+      year: '2026',
+      category: 'campaign',
+      categoryLabel: 'Performance Marketing',
+      tags: ['Paid social', 'App acquisition', 'Festive campaigns', 'Fintech'],
+      role: 'Senior Graphic Designer · Performance marketing',
+      deliverables: '19 paid campaign creatives',
+      industry: 'Fintech · Stock broking and research',
+      card: { img: 'assets/gallery/univest/01-diwali-trade-informed.webp', w: 1080, h: 1080 },
+      sub: 'Paid creatives for Univest spanning Demat account acquisition, zero brokerage, festive offers and research-led campaigns.',
+      brief: 'Design paid ads for a fintech app across product offers, account acquisition and seasonal campaigns. Each creative needed to communicate its offer quickly and keep the required disclosure copy readable.',
+      approach: 'I paired each headline with one visual idea, from a blue zero for brokerage to a diya for Dhanteras. The offer and call to action stay easy to scan across different campaign themes.',
+      outcome: 'The published set brings together 19 creatives from the campaign work, shown here in the original Behance order.',
+      stats: [{ num: 19, suffix: '', label: 'Campaign creatives' }],
+      collections: [{
+        title: 'Univest performance ad creatives',
+        items: [
+          'univest-diwali-trade-informed', 'univest-brokerage-savings', 'univest-catch-the-trend',
+          'univest-jio-ipo', 'univest-green-market', 'univest-one-stop-solution',
+          'univest-one-portfolio', 'univest-more-trading', 'univest-brokerage-zero',
+          'univest-dhanteras', 'univest-diwali-deal', 'univest-diwali-portfolio',
+          'univest-diwali-rockets', 'univest-control-in-your-hands', 'univest-sticky-note',
+          'univest-wrong-stocks', 'univest-random-tips', 'univest-move-with-research',
+          'univest-green-forest'
+        ]
+      }]
+    },
+    {
       id: 'parachute',
       featured: true,
       title: 'Six Stories for a Bottle Everyone Knows',

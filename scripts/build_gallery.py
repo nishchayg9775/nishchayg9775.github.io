@@ -28,6 +28,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PORT = ROOT / "Portfolio"
 OUT = ROOT / "assets" / "gallery"
 OUT.mkdir(parents=True, exist_ok=True)
+IMPORTS = ROOT / "scripts" / "gallery-imports.json"
 
 PDF_TARGET = 1600   # max px of longest side for rendered PDF pages
 JPG_QUALITY = 80
@@ -311,8 +312,20 @@ def main():
             else:
                 skipped.append(rel_url(f))
 
+    # Published project imports live alongside the generated archive and must
+    # stay in the manifest so a future rebuild does not prune their artwork.
+    imported = json.loads(IMPORTS.read_text(encoding="utf-8"))
+    for item in imported["items"]:
+        if item["id"] in seen_ids:
+            raise SystemExit(f"Duplicate imported gallery ID: {item['id']}")
+        for image in (item["cover"], item.get("thumb")):
+            if image and not (ROOT / image[0]).is_file():
+                raise SystemExit(f"Missing imported gallery artwork: {image[0]}")
+        seen_ids.add(item["id"])
+        items.append(item)
+
     data = {
-        "categories": [[key, label] for _, (key, label) in CATEGORIES],
+        "categories": [[key, label] for _, (key, label) in CATEGORIES] + imported["categories"],
         "items": items,
     }
     js = (

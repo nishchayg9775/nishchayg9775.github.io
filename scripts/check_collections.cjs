@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createHash } = require('node:crypto');
+const publishedImports = require('./gallery-imports.json');
 const ROOT = path.resolve(__dirname, '..');
 
 const DECK_COUNTS = {
@@ -215,6 +216,20 @@ function audit({ items, projects }, root = ROOT) {
   check(items.filter(item => item.cat === 'carousels').length === 17, 'Expected the seventeen reviewed carousels.');
   check(framesFor(itemById.get('carousels-mygov-12-saal-ii')).length === 14,
     'MyGov II must contain 14 unique pages after removing the duplicate source export.');
+  const univestItems = publishedImports.items.filter(item => item.cat === 'univest');
+  const univestOrder = univestItems.map(item => item.id);
+  const univestStory = projectById.get('univest');
+  check(univestOrder.length === 19 &&
+    univestStory?.collections?.length === 1 &&
+    univestStory.collections[0].items?.join('|') === univestOrder.join('|'),
+    'Univest must show all 19 Behance creatives in one collection in source order.');
+  for (const item of univestItems) {
+    const published = itemById.get(item.id);
+    check(published?.cat === item.cat &&
+      JSON.stringify(published.cover) === JSON.stringify(item.cover) &&
+      JSON.stringify(published.thumb) === JSON.stringify(item.thumb),
+      `${item.id}: deployed artwork does not match the Behance import.`);
+  }
   for (const [id, expected] of Object.entries(CASE_CONTRACTS)) {
     const project = projectById.get(id);
     const collections = Array.isArray(project?.collections) ? project.collections : [];

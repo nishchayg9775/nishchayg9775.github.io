@@ -387,9 +387,9 @@ window.NG_PROFILE = {
     }
   ],
   "galleryMeta": {
-    "total": 165,
+    "total": 184,
     "multiPageSets": 22,
-    "totalFrames": 399,
+    "totalFrames": 417,
     "categories": [
       {
         "id": "new-work",
@@ -435,10 +435,31 @@ window.NG_PROFILE = {
         "id": "interior",
         "label": "Interior & Real Estate",
         "count": 19
+      },
+      {
+        "id": "univest",
+        "label": "Univest Ads",
+        "count": 19
       }
     ]
   },
   "collage": [
+    {
+      "id": "univest-brokerage-zero",
+      "cat": "univest",
+      "title": "Univest · Brokerage? Zero · Demat Acquisition",
+      "cover": [
+        "assets/gallery/univest/09-brokerage-zero.webp",
+        1080,
+        1080
+      ],
+      "thumb": [
+        "assets/gallery/univest/09-brokerage-zero-thumb.jpg",
+        640,
+        640
+      ],
+      "pageCount": 1
+    },
     {
       "id": "new-work-1-payomatix-mothers-day-static-post-01",
       "cat": "new-work",
@@ -504,6 +525,22 @@ window.NG_PROFILE = {
       "pageCount": 1
     },
     {
+      "id": "univest-dhanteras",
+      "cat": "univest",
+      "title": "Univest · Dhanteras · Festive Campaign",
+      "cover": [
+        "assets/gallery/univest/10-dhanteras.webp",
+        1080,
+        1080
+      ],
+      "thumb": [
+        "assets/gallery/univest/10-dhanteras-thumb.jpg",
+        640,
+        640
+      ],
+      "pageCount": 1
+    },
+    {
       "id": "carousels-juspay",
       "cat": "carousels",
       "title": "Juspay",
@@ -534,6 +571,22 @@ window.NG_PROFILE = {
         640
       ],
       "pageCount": 15
+    },
+    {
+      "id": "univest-wrong-stocks",
+      "cat": "univest",
+      "title": "Univest · Chasing the Wrong Stocks · Research Campaign",
+      "cover": [
+        "assets/gallery/univest/16-wrong-stocks.webp",
+        1080,
+        1080
+      ],
+      "thumb": [
+        "assets/gallery/univest/16-wrong-stocks-thumb.jpg",
+        640,
+        640
+      ],
+      "pageCount": 1
     },
     {
       "id": "decks-payomatix-brand-guide-2",
