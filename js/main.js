@@ -4,7 +4,6 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const P = window.NG_PROFILE || {};
-  const projects = window.NG_DATA?.projects || [];
   const gallery = window.NG_GALLERY?.items || [];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const put = (selector, html) => { const el=$(selector); if(el) el.innerHTML=html; };
@@ -13,8 +12,6 @@
   try { userPaused=localStorage.getItem('ng-motion-paused')==='true'; } catch {}
 
   put('#stats-row', (P.stats || []).map(s=>`<div><dt>${esc(s.value)}${esc(s.suffix)}</dt><dd>${esc(s.label)}</dd></div>`).join(''));
-  const ornaments=['blue-asterisk.svg','blue-loop.svg','blue-spark.svg','blue-orbit.svg'];
-  put('#services-grid',(P.services||[]).map((s,i)=>`<article class="service-card"><div class="service-art"><img src="assets/decor/${ornaments[i%4]}" width="320" height="320" alt="" loading="lazy"></div><h3>${esc(s.title)}</h3><p>${esc(s.outcome||s.kicker)}</p><details class="service-detail"><summary>What’s included <span aria-hidden="true">+</span></summary><p>${esc(s.description)}</p><div>${(s.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></details></article>`).join(''));
   put('#about-chapters',(P.about?.chapters||[]).map(c=>`<article class="about-chapter" data-reveal><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p></article>`).join(''));
   put('#skills-list',(P.skills||[]).map(s=>`<div class="skill-group"><h3>${esc(s.title)}</h3><p>${(s.items||[]).map(esc).join('<br>')}</p></div>`).join(''));
   put('#process-grid',(P.process||[]).map((s,i)=>`<article class="process-card" data-reveal><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p><small>${esc(s.output)}</small></article>`).join(''));
@@ -24,31 +21,78 @@
   put('#clients-list',(P.clients||[]).map(c=>`<span class="client-name">${esc(c)}</span>`).join(''));
   $$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
 
-  // A short selection sets the scene; every piece remains in the full archive.
-  const collage=(P.collage||gallery).slice(0,19);
-  const columns=Array.from({length:4},()=>[]);
-  collage.forEach((item,i)=>columns[i%4].push(item));
-  put('#archive-collage',columns.map((items,col)=>`<div class="collage-column" data-collage-column="${col}">${items.map(item=>`<button type="button" class="collage-piece" data-open-gallery="${esc(item.id)}" aria-label="Open ${esc(item.title)}"><img src="${esc(item.cover[0])}" width="${item.cover[1]}" height="${item.cover[2]}" alt="${esc(item.title)}" loading="lazy" decoding="async"><span class="collage-label">${esc(item.title)} ↗</span></button>`).join('')}</div>`).join(''));
+  // Place highlights within the original columns so new art never shifts the
+  // older pieces into another column or behind a mobile breakpoint.
+  const collage = (P.collage || gallery).slice(0, 16);
+  const phoneArchive = matchMedia('(max-width: 600px)');
+  const tabletArchive = matchMedia('(max-width: 800px)');
+  const archiveInserts = P.collageInserts || [];
+  const columns = Array.from({ length: 4 }, () => []);
+  function insertionAnchor({ after, wideAfter }) {
+    const visibleColumns = phoneArchive.matches ? 2 : tabletArchive.matches ? 3 : columns.length;
+    const wideIndex = wideAfter ? collage.findIndex(item => item?.id === wideAfter) : -1;
+    return wideIndex >= 0 && wideIndex % columns.length < visibleColumns ? wideAfter : after;
+  }
+  const inserts = new Map(archiveInserts.map(insert => [
+    insertionAnchor(insert), gallery.find(item => item.id === insert.id)
+  ]));
+  function collageCard(item, isInsert = false) {
+    const [src, width, height] = item.cover;
+    return `<button type="button" class="collage-piece"${isInsert ? ' data-collage-insert' : ''} data-open-gallery="${esc(item.id)}" aria-label="Open ${esc(item.title)}">
+      <img src="${esc(src)}" width="${width}" height="${height}" alt="${esc(item.title)}" loading="lazy" decoding="async">
+      <span class="collage-label">${esc(item.title)} ↗</span>
+    </button>`;
+  }
+  collage.forEach((item, index) => {
+    // Skip empty slots without shifting the next artwork to another column.
+    if (!item) return;
+    const column = columns[index % columns.length];
+    column.push(collageCard(item));
+    const insert = inserts.get(item.id);
+    if (insert) column.push(collageCard(insert, true));
+  });
+  put('#archive-collage', columns.map((cards, col) =>
+    `<div class="collage-column" data-collage-column="${col}">${cards.join('')}</div>`
+  ).join(''));
+  function placeArchiveInserts() {
+    const cards = new Map($$('#archive-collage .collage-piece').map(card => [card.dataset.openGallery, card]));
+    for (const insert of archiveInserts) {
+      if (!insert.wideAfter) continue;
+      const card = cards.get(insert.id);
+      const target = cards.get(insertionAnchor(insert));
+      if (!card || !target) continue;
+
+      const cardSlot = card.closest('.collage-item-shell') || card;
+      const targetSlot = target.closest('.collage-item-shell') || target;
+      const next = targetSlot.nextElementSibling;
+      const anchor = next?.classList.contains('archive-ornament') ? next : targetSlot;
+      if (anchor.nextElementSibling === cardSlot) continue;
+      const hadFocus = document.activeElement === card;
+      anchor.after(cardSlot);
+      if (hadFocus) card.focus({ preventScroll: true });
+    }
+    scheduleRefresh();
+  }
+  phoneArchive.addEventListener('change', placeArchiveInserts);
+  tabletArchive.addEventListener('change', placeArchiveInserts);
 
   const toolPositions=[[4,5,-12],[29,5,9],[54,8,-8],[20,35,13],[48,35,-10],[77,38,12],[3,65,-7],[35,67,15],[65,65,-14],[79,6,10]];
   const toolColors=[['#EAF3FF','#2457EB'],['#FFF3E7','#2457EB'],['#F6F7FC','#2457EB'],['#E8F6ED','#2457EB'],['#F2F4F8','#2457EB'],['#FFF1F0','#2457EB'],['#E8F5F0','#2457EB'],['#EDF7FF','#2457EB'],['#FAF1E8','#2457EB'],['#ECF4FF','#2457EB']];
   const toolLogos={'Adobe Photoshop':'assets/tools/photoshop.svg','Adobe Illustrator':'assets/tools/illustrator.svg','Figma':'assets/tools/figma.svg','CorelDRAW':'assets/tools/coreldraw.svg','Midjourney':'assets/tools/midjourney.svg','Adobe Firefly':'assets/tools/firefly.png','ChatGPT':'assets/tools/chatgpt.svg','Canva':'assets/tools/canva.svg','Claude':'assets/tools/claude.svg','Meta':'assets/tools/meta.svg'};
   const tools=P.tools||[{name:'Adobe Photoshop',short:'Ps'},{name:'Adobe Illustrator',short:'Ai'},{name:'Figma',short:'Fg'},{name:'CorelDRAW',short:'Cd'},{name:'Midjourney',short:'Mj'},{name:'Adobe Firefly',short:'Fi'},{name:'ChatGPT',short:'GPT'},{name:'Canva',short:'Ca'},{name:'Claude',short:'Cl'},{name:'Meta',short:'M'}];
   put('#tool-stage',tools.map((t,i)=>{const [x,y,r]=toolPositions[i%toolPositions.length], [bg,ink]=toolColors[i%toolColors.length];return `<button type="button" class="tool-card" style="--x:${x}%;--y:${y}%;--r:${r}deg;--tool-bg:${bg};--tool-ink:${ink}" aria-label="${esc(t.name)}. Drag to move, or use arrow keys." data-tool="${i}"><span class="tool-symbol"><img class="tool-logo" src="${esc(toolLogos[t.name])}" width="96" height="96" alt="" draggable="false" decoding="async"></span><span class="tool-label">${esc(t.name)}</span></button>`;}).join(''));
-  const storyOrder=['univest','parachute','payomatix','mygov','juspay','decks','posterlab'];
-  const ordered=[...storyOrder.map(id=>projects.find(p=>p.id===id)).filter(Boolean),...projects.filter(p=>!storyOrder.includes(p.id))];
-  let expandedStories=false;
-  const renderStories=()=>{
-    put('#case-grid',ordered.slice(0,expandedStories?ordered.length:6).map(p=>`<article class="case-card"><button type="button" class="case-button" data-open-case="${esc(p.id)}" aria-label="Read ${esc(p.title)}"><div class="case-image"><img src="${esc(p.card.img)}" width="${p.card.w}" height="${p.card.h}" alt="${esc(p.title)}" loading="lazy" decoding="async"><span class="case-arrow" aria-hidden="true">↗</span></div><div class="case-meta"><span>${esc(p.client)}</span><span>${esc(p.categoryLabel)} / ${esc(p.year)}</span></div><h3>${esc(p.title)}</h3></button><p class="case-sub">${esc(p.sub)}</p></article>`).join(''));
-    const more=$('#more-stories');if(more)more.hidden=expandedStories;
-    scheduleRefresh();
-  };
   const decks=gallery.filter(g=>g.cat==='decks');
   put('#deck-grid',decks.map(g=>`<button type="button" class="deck-item" data-open-gallery="${esc(g.id)}"><img src="${esc((g.thumb||g.cover)[0])}" width="${g.cover[1]}" height="${g.cover[2]}" alt="${esc(g.title)} cover" loading="lazy"><h3>${esc(g.title)}</h3><p>${g.pages?.length||1} pages · Open deck ↗</p></button>`).join(''));
   put('#deck-fan',decks.slice(0,4).map((g,i)=>`<button type="button" class="deck-frame" style="--r:${[-11,-4,5,12][i]}deg" data-open-gallery="${esc(g.id)}" aria-label="Explore ${esc(g.title)}"><img src="${esc(g.cover[0])}" width="${g.cover[1]}" height="${g.cover[2]}" alt="${esc(g.title)}" loading="lazy"><span>${esc(g.title)} · ${g.pages?.length||1} pages</span></button>`).join(''));
   let refreshTimer;
   function scheduleRefresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>window.ScrollTrigger?.refresh(),150);}
-  renderStories();$('#more-stories')?.addEventListener('click',()=>{expandedStories=true;renderStories();});
+  $('#more-stories')?.addEventListener('click', event => {
+    const remaining = $$('#case-grid .case-card[hidden]');
+    remaining.forEach(card => { card.hidden = false; });
+    event.currentTarget.hidden = true;
+    remaining[0]?.querySelector('.case-button')?.focus();
+    scheduleRefresh();
+  });
 
   function selectWork(name,{focus=false,scroll=false}={}){
     const tabs=$$('[data-work-tab]');const selected=tabs.find(t=>t.dataset.workTab===name);if(!selected)return;

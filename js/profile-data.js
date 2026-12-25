@@ -11,19 +11,19 @@ window.NG_PROFILE = {
   "linkedin": "https://www.linkedin.com/in/nishchay-gupta-4a37a4179",
   "resume": "assets/Nishchay_Gupta_Resume.pdf",
   "hero": {
-    "title": "Design that converts.",
-    "description": "I design creatives that convert. Six years across fintech and publishing,\n            every asset built to move a number, not decorate a feed.\n            Currently senior graphic designer at Univest, Gurgaon."
+    "title": "Senior Graphic Designer in Gurgaon",
+    "description": "I design paid ads, brand identities and pitch decks. I’m currently a Senior Graphic Designer at Univest."
   },
   "stats": [
     {
       "value": 6,
       "suffix": "+",
-      "label": "Years of craft"
+      "label": "Years in design"
     },
     {
       "value": 750,
       "suffix": "+",
-      "label": "Assets shipped"
+      "label": "Design assets"
     },
     {
       "value": 40,
@@ -33,30 +33,30 @@ window.NG_PROFILE = {
     {
       "value": 35,
       "suffix": "+",
-      "label": "Decks designed"
+      "label": "Pitch and sales decks"
     }
   ],
   "about": {
-    "title": "The designer growth teams argue over.",
-    "description": "Print discipline. Fintech pace. Performance accountability. Six years spent making visual systems work harder.",
+    "title": "About Nishchay",
+    "description": "I started in print production in Agra. Today I design fintech campaigns in Gurgaon, and I still check the small type before a file goes out.",
     "chapters": [
       {
         "id": "origin",
-        "label": "Origin · Print discipline",
-        "title": "Print taught me to ship.",
-        "description": "I started with book covers in Agra—200+ of them, with print-ready artwork across 100+ titles. I walked in as an intern and was promoted twice before I left. Print teaches you one thing fast: there is no version two after it ships."
+        "label": "Publishing",
+        "title": "I learned design on print deadlines",
+        "description": "I started at Upkar Prakashan in Agra, where I designed more than 200 book covers and prepared artwork across 100+ print titles. I was promoted twice. Working with printers taught me to check the trim, type and final file before calling anything done."
       },
       {
         "id": "now",
-        "label": "Now · Performance pace",
-        "title": "Every frame has a job.",
-        "description": "Now I'm the senior graphic designer at Univest: 250+ performance creatives across 40+ campaign concepts and the full funnel after the click. Before that, I designed 35+ investor decks and identities for 10+ fintech products at Payomatix."
+        "label": "Fintech",
+        "title": "From payment brands to paid ads",
+        "description": "At Payomatix, I worked on payment brand identities, investor decks and sales presentations. At Univest, my day-to-day work includes designing ad variants for app campaigns and carrying the same offer through to the banner, email or in-app artwork."
       },
       {
         "id": "method",
-        "label": "Method · Measured judgement",
-        "title": "Taste leads. Data decides.",
-        "description": "My degree is in mathematics, and it shows in how I work. I ship A/B variants and let the numbers settle the argument. Midjourney, Firefly and ChatGPT accelerate exploration, but AI stays upstream—it never gets the final say on a frame."
+        "label": "How I work",
+        "title": "I change one thing at a time",
+        "description": "I studied mathematics before working in design. That habit shows up when I test an ad: keep the offer and layout fixed, then change one hook. I use Midjourney and Firefly to try image directions and finish the artwork in Photoshop or Illustrator."
       }
     ],
     "facts": [
@@ -72,8 +72,8 @@ window.NG_PROFILE = {
       },
       {
         "label": "Focus",
-        "title": "Brand × Performance",
-        "detail": "AI-assisted systems"
+        "title": "Fintech design",
+        "detail": "Paid ads, brand identities and decks"
       },
       {
         "label": "Base",
@@ -82,99 +82,49 @@ window.NG_PROFILE = {
       }
     ]
   },
-  "services": [
-    {
-      "id": "service-1",
-      "kicker": "Acquisition systems",
-      "title": "Performance Marketing Creatives",
-      "description": "Ads built for the scroll, not the shelf. I've shipped 250+ creatives for Meta, Google, LinkedIn, Instagram and app campaigns at Univest, in systematic A/B variations so the data picks the winner, not the loudest opinion in the room.",
-      "outcome": "Performance systems built to test, learn and scale.",
-      "tags": [
-        "Paid social",
-        "A/B variants",
-        "App campaigns"
-      ]
-    },
-    {
-      "id": "service-2",
-      "kicker": "Investor storytelling",
-      "title": "Pitch Deck Design",
-      "description": "A deck is a story with a number at the end. At Payomatix I designed 35+ investor pitch decks and sales presentations for fintech, crypto and banking clients worldwide. I design the story so the number lands.",
-      "outcome": "Narrative decks designed to make the number land.",
-      "tags": [
-        "Investor decks",
-        "Sales presentations",
-        "Visual storytelling"
-      ]
-    },
-    {
-      "id": "service-3",
-      "kicker": "Brand infrastructure",
-      "title": "Brand Identity & Campaign Systems",
-      "description": "Identities that hold up after launch week. I built branding for 10+ fintech products at Payomatix, from a white label payment gateway to crypto infrastructure, each with a visual system tight enough that every asset after it stayed on brand.",
-      "outcome": "Identity systems that stay coherent after launch.",
-      "tags": [
-        "Identity",
-        "Guidelines",
-        "Campaign systems"
-      ]
-    },
-    {
-      "id": "service-4",
-      "kicker": "Conversion ecosystem",
-      "title": "Full-Funnel Digital Assets",
-      "description": "Landing pages, banners, emailers, push notifications and in-app promos, designed as one connected funnel. When the ad and everything after the click come from the same hands, the message doesn't fray on the way to the conversion.",
-      "outcome": "One connected visual language after the click.",
-      "tags": [
-        "Landing pages",
-        "Emailers",
-        "Push & in-app"
-      ]
-    }
-  ],
   "process": [
     {
       "id": "process-1",
-      "kicker": "Define the signal",
-      "title": "Understand",
-      "description": "I read the brief, the data and the audience before I open Figma. No design yet. The problem shapes the creative, not the other way around.",
-      "output": "Clear brief"
+      "kicker": "Brief",
+      "title": "Define the action",
+      "description": "I start by asking what someone should do after seeing the ad or deck. That answer decides what goes first and what can wait.",
+      "output": "Design brief"
     },
     {
       "id": "process-2",
-      "kicker": "Explore the field",
-      "title": "Concept",
-      "description": "Directions explored wide with Midjourney, Firefly and ChatGPT, then narrowed by hand. AI gives me speed at the ideation stage. The judgement stays mine.",
-      "output": "Creative routes"
+      "kicker": "Concepts",
+      "title": "Explore the hooks",
+      "description": "I sketch a few ways in. For an acquisition ad, that could mean testing a product shot against a visual metaphor with the same offer.",
+      "output": "Creative directions"
     },
     {
       "id": "process-3",
-      "kicker": "Build the system",
-      "title": "Design",
-      "description": "The chosen route becomes finished creative in Figma, Photoshop or Illustrator. Built as a system, so the tenth variant looks like it belongs with the first.",
-      "output": "Visual system"
+      "kicker": "Production",
+      "title": "Build the variants",
+      "description": "I build the chosen direction in Figma, Photoshop or Illustrator. I check how the headline, call to action and disclosures fit on a phone.",
+      "output": "Campaign artwork"
     },
     {
       "id": "process-4",
-      "kicker": "Release the work",
-      "title": "Test",
-      "description": "Campaigns ship in A/B variations. The audience votes with clicks, and I don't argue with the audience.",
-      "output": "Live learning"
+      "kicker": "Testing",
+      "title": "Review the test",
+      "description": "When campaign data is available, I compare variants around the same goal. Keeping the offer and format steady makes the result easier to read.",
+      "output": "Test notes"
     },
     {
       "id": "process-5",
-      "kicker": "Sharpen the winner",
-      "title": "Iterate",
-      "description": "Winners get scaled, losers get studied. That loop is how 250+ creatives at Univest turned into 40+ campaign concepts that kept getting sharper.",
-      "output": "Scaled winner"
+      "kicker": "Iteration",
+      "title": "Refine the next round",
+      "description": "I use what the test shows to plan the next round. Sometimes that means a stronger headline. Sometimes the offer itself needs a clearer explanation.",
+      "output": "Revised creative"
     }
   ],
   "skills": [
     {
       "id": "skill-1",
       "label": "Primary craft",
-      "title": "Design",
-      "description": "Core tools for building precise, production-ready visual systems.",
+      "title": "Design tools",
+      "description": "The tools I use for layout, illustration and retouching.",
       "items": [
         "Adobe Photoshop",
         "Adobe Illustrator",
@@ -186,24 +136,24 @@ window.NG_PROFILE = {
     {
       "id": "skill-2",
       "label": "Exploration engine",
-      "title": "AI stack",
-      "description": "Fast exploration and image craft, directed by human judgement.",
+      "title": "Image exploration",
+      "description": "Tools for trying composition and image directions before production.",
       "items": [
         "Midjourney",
         "Adobe Firefly",
         "ChatGPT",
         "Claude",
-        "AI-assisted ideation at scale"
+        "AI-assisted concept development"
       ]
     },
     {
       "id": "skill-3",
       "label": "Conversion system",
-      "title": "Full-funnel",
-      "description": "Connected assets that keep one visual message intact after the click.",
+      "title": "Campaign formats",
+      "description": "Formats I design across paid campaigns and retention.",
       "items": [
         "Landing pages & banners",
-        "Emailers",
+        "Marketing emails",
         "Push & in-app creatives",
         "YouTube thumbnail systems"
       ]
@@ -211,24 +161,24 @@ window.NG_PROFILE = {
     {
       "id": "skill-4",
       "label": "Finish & rigour",
-      "title": "Craft",
-      "description": "The storytelling and production judgement behind every finished asset.",
+      "title": "Production skills",
+      "description": "The details I check before artwork goes live.",
       "items": [
-        "Typography & print-ready artwork",
-        "Pitch deck storytelling",
+        "Typography and print production",
+        "Presentation layout",
         "A/B creative testing",
-        "Campaign visual systems"
+        "Campaign design systems"
       ]
     }
   ],
   "experience": [
     {
       "id": "career-1",
-      "period": "Mar 2026 — Present",
+      "period": "Mar 2026 to present",
       "role": "Senior Graphic Designer",
       "company": "Univest",
       "location": "Gurgaon",
-      "description": "Design lead for performance marketing at one of India's fastest-growing fintech investment platforms. Full-funnel assets across growth, product and content, shipped in systematic A/B variations.",
+      "description": "I design performance creative for Univest across paid ads, app campaigns and post-click formats. I work with growth, product and content teams on variants built around specific acquisition or retention goals.",
       "stats": [
         {
           "value": "250+",
@@ -247,11 +197,11 @@ window.NG_PROFILE = {
     },
     {
       "id": "career-2",
-      "period": "Jan 2025 — Feb 2026",
+      "period": "Jan 2025 to Feb 2026",
       "role": "Visual Designer",
       "company": "Payomatix Technologies",
       "location": "Greater Noida",
-      "description": "Brand and marketing design for global payment products across fintech, crypto, iGaming and banking. Visual systems ranged from investor narratives to complete product identities.",
+      "description": "I designed brand identities and marketing assets for payment products, along with investor decks and sales presentations for fintech and banking audiences.",
       "stats": [
         {
           "value": "300+",
@@ -270,11 +220,11 @@ window.NG_PROFILE = {
     },
     {
       "id": "career-3",
-      "period": "Jul 2020 — Dec 2024",
+      "period": "Jul 2020 to Dec 2024",
       "role": "Graphic Designer",
       "company": "Upkar Prakashan",
       "location": "Agra",
-      "description": "Started as an intern at one of India's leading educational publishers and earned two promotions. Built the production discipline behind hundreds of covers and print-ready titles.",
+      "description": "I joined Upkar Prakashan as an intern and was promoted twice. I designed book covers, prepared print-ready files and created Hindi editorial graphics and YouTube thumbnails for Pratiyogita Darpan.",
       "stats": [
         {
           "value": "200+",
@@ -285,7 +235,7 @@ window.NG_PROFILE = {
           "label": "print titles"
         },
         {
-          "value": "02",
+          "value": "2",
           "label": "promotions"
         }
       ],
@@ -311,7 +261,7 @@ window.NG_PROFILE = {
     },
     {
       "id": "voice-3",
-      "quote": "A rare combination: conceptual instinct, production speed—and he actually ships on time without a PM.",
+      "quote": "he actually ships on time without a PM.",
       "name": "Creative Director",
       "role": "Brand ECG · Growth studio"
     }
@@ -331,8 +281,8 @@ window.NG_PROFILE = {
     "Brand ECG"
   ],
   "contact": {
-    "title": "Let’s make something people act on.",
-    "description": "Hiring for a growth team? Briefing a freelance project? Email is the fastest route. I reply within a day."
+    "title": "Have a design brief?",
+    "description": "For a project, send the goal, formats and deadline. If you’re hiring, tell me what the design team is working on."
   },
   "highlightProjectIds": [
     "parachute",
@@ -445,22 +395,6 @@ window.NG_PROFILE = {
   },
   "collage": [
     {
-      "id": "univest-brokerage-zero",
-      "cat": "univest",
-      "title": "Univest · Brokerage? Zero · Demat Acquisition",
-      "cover": [
-        "assets/gallery/univest/09-brokerage-zero.webp",
-        1080,
-        1080
-      ],
-      "thumb": [
-        "assets/gallery/univest/09-brokerage-zero-thumb.jpg",
-        640,
-        640
-      ],
-      "pageCount": 1
-    },
-    {
       "id": "new-work-1-payomatix-mothers-day-static-post-01",
       "cat": "new-work",
       "title": "Payomatix Mother's Day Static Post",
@@ -525,22 +459,6 @@ window.NG_PROFILE = {
       "pageCount": 1
     },
     {
-      "id": "univest-dhanteras",
-      "cat": "univest",
-      "title": "Univest · Dhanteras · Festive Campaign",
-      "cover": [
-        "assets/gallery/univest/10-dhanteras.webp",
-        1080,
-        1080
-      ],
-      "thumb": [
-        "assets/gallery/univest/10-dhanteras-thumb.jpg",
-        640,
-        640
-      ],
-      "pageCount": 1
-    },
-    {
       "id": "carousels-juspay",
       "cat": "carousels",
       "title": "Juspay",
@@ -571,22 +489,6 @@ window.NG_PROFILE = {
         640
       ],
       "pageCount": 15
-    },
-    {
-      "id": "univest-wrong-stocks",
-      "cat": "univest",
-      "title": "Univest · Chasing the Wrong Stocks · Research Campaign",
-      "cover": [
-        "assets/gallery/univest/16-wrong-stocks.webp",
-        1080,
-        1080
-      ],
-      "thumb": [
-        "assets/gallery/univest/16-wrong-stocks-thumb.jpg",
-        640,
-        640
-      ],
-      "pageCount": 1
     },
     {
       "id": "decks-payomatix-brand-guide-2",
@@ -700,22 +602,7 @@ window.NG_PROFILE = {
       ],
       "pageCount": 1
     },
-    {
-      "id": "thumbnails-yt-thumbnail-11",
-      "cat": "thumbnails",
-      "title": "Security Categories In India",
-      "cover": [
-        "assets/gallery/img/thumbnails-yt-thumbnail-11.jpg",
-        1280,
-        720
-      ],
-      "thumb": [
-        "assets/gallery/thumb/thumbnails-yt-thumbnail-11.jpg",
-        640,
-        360
-      ],
-      "pageCount": 1
-    },
+    null,
     {
       "id": "flyers-book-fair-post-1-01",
       "cat": "flyers",
@@ -779,6 +666,22 @@ window.NG_PROFILE = {
         640
       ],
       "pageCount": 1
+    }
+  ],
+  "collageInserts": [
+    {
+      "id": "univest-brokerage-zero",
+      "after": "carousels-juspay",
+      "wideAfter": "festivals-diwali-social-media-creative-3"
+    },
+    {
+      "id": "univest-dhanteras",
+      "after": "carousels-mygov-12-saal-ii"
+    },
+    {
+      "id": "univest-wrong-stocks",
+      "after": "ai-ads-parachute-oil-ad-2-ai",
+      "wideAfter": "flyers-50k-subscribers-post"
     }
   ]
 };

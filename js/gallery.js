@@ -291,7 +291,9 @@
     const frameIndex = viewer.page;
     const request = ++frameRequest;
     const collection = viewer.collections[viewer.collectionIndex];
-    image.alt = `${viewer.item.title}${viewer.collections.length > 1 ? ` — ${collection.title}` : ''} — ${viewer.pages.length > 1 ? `page ${viewer.page + 1} of ${viewer.pages.length}` : 'full artwork'}`;
+    const imageLabel = viewer.pages.length > 1 ? `page ${viewer.page + 1} of ${viewer.pages.length}` : 'full artwork';
+    const collectionLabel = viewer.collections.length > 1 ? `, ${collection.title}` : '';
+    image.alt = `${viewer.item.title}${collectionLabel}, ${imageLabel}`;
     if (width && height) { image.width = width; image.height = height; }
     media.setAttribute('aria-busy', 'true');
     loading.hidden = false;

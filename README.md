@@ -43,6 +43,8 @@ Then open <http://localhost:4173>.
 
 Selected stories that include decks or carousels use `collections` in `js/data.js`. Each group references complete items from `js/gallery-data.js` by ID. Keep multipage items in separate groups, preserve their original page order, and use the first collection's cover for the story card. Stories containing standalone artwork can retain a curated `gallery` with the card image first.
 
+After changing a story’s title, summary or cover in `js/data.js`, run `npm run build:stories` to refresh the project cards in `index.html`. The cards ship as HTML on GitHub Pages without a build step on the host.
+
 The viewer's Collection selector switches groups explicitly. Page arrows, arrow keys and swipes stop at the selected collection's edges; they never advance into a different story or deck. The PDF builder removes only consecutive byte-identical rendered pages, preserving later cover reuse and all other page order.
 
 Install the gallery tooling once:

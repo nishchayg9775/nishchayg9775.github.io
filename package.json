@@ -6,7 +6,8 @@
   "scripts": {
     "serve": "python3 -m http.server 4173",
     "build:gallery": "python3 scripts/build_gallery.py",
-    "check": "python3 scripts/check_assets.py && node scripts/check_collections.cjs && node tests/gallery.test.cjs",
+    "build:stories": "node scripts/sync_story_cards.cjs",
+    "check": "python3 scripts/check_assets.py && node scripts/check_collections.cjs && node scripts/sync_story_cards.cjs --check && node tests/gallery.test.cjs",
     "test": "node tests/gallery.test.cjs"
   }
 }

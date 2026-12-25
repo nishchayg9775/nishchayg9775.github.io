@@ -26,7 +26,31 @@
     const work=$('.work-display');if(work&&!work.parentElement.classList.contains('motion-slide-mask')){const shell=document.createElement('div');shell.className='motion-slide-mask';work.before(shell);shell.append(work);}
     const intro=$('.intro-copy');if(intro&&!intro.parentElement.classList.contains('intro-copy-flight')){const shell=document.createElement('div');shell.className='intro-copy-flight';intro.before(shell);shell.append(intro);}
     const introCTA=$('.intro>.button');if(introCTA){const shell=document.createElement('div');shell.className='intro-cta-flight';introCTA.before(shell);shell.append(introCTA);}
-    if(!$('.archive-ornament')){const folder='assets/decor/archive-folder.webp';let i=0;$$('.collage-column').forEach((column,col)=>{const cards=[...column.querySelectorAll('.collage-item-shell')];(col===0?[cards[0],cards[2]]:[cards[1]]).filter(Boolean).forEach(card=>{const shell=document.createElement('div');shell.className=`archive-ornament archive-ornament-${i++}`;shell.setAttribute('aria-hidden','true');const motion=document.createElement('div');motion.className='archive-ornament-motion';const img=document.createElement('img');img.src=folder;img.alt='';img.width=600;img.height=600;img.loading='lazy';motion.append(img);shell.append(motion);card.after(shell);});});}
+    if (!$('.archive-ornament')) {
+      const folder = 'assets/decor/archive-folder.webp';
+      let ornamentIndex = 0;
+      $$('.collage-column').forEach((column, index) => {
+        const cards = [...column.querySelectorAll('.collage-item-shell')]
+          .filter(shell => !shell.firstElementChild.hasAttribute('data-collage-insert'));
+        const anchors = index === 0 ? [cards[0], cards[2]] : [cards[1]];
+        anchors.filter(Boolean).forEach(card => {
+          const shell = document.createElement('div');
+          shell.className = `archive-ornament archive-ornament-${ornamentIndex++}`;
+          shell.setAttribute('aria-hidden', 'true');
+          const motion = document.createElement('div');
+          motion.className = 'archive-ornament-motion';
+          const img = document.createElement('img');
+          img.src = folder;
+          img.alt = '';
+          img.width = 600;
+          img.height = 600;
+          img.loading = 'lazy';
+          motion.append(img);
+          shell.append(motion);
+          card.after(shell);
+        });
+      });
+    }
   }
 
   // Exact directionMovePoint implementation, including the reference's range holds.
@@ -160,7 +184,10 @@
         [$('#services-title'),$('#toolkit-title')].filter(Boolean).forEach((title,i)=>viewportEffect(title,{y:{speed:2,range:[0,73]},scale:{speed:1,direction:'out-in',range:[20,80]}},{anchor:title.closest('.section-heading'),name:`stage-title-${i}`}));
         $$('.service-flight').forEach((shell,i)=>viewportEffect(shell,{y:{speed:i===3?1:2,negative:i%2===1},rotation:{speed:.5,negative:i%2===1,range:[30,70]}},{anchor:$('#services-grid'),name:`service-${i}`}));
       }
-      $$('.collage-item-shell').forEach((shell,i)=>{
+      const collageShells = $$('.collage-item-shell');
+      const originalShells = collageShells.filter(shell => !shell.firstElementChild.hasAttribute('data-collage-insert'));
+      const addedShells = collageShells.filter(shell => shell.firstElementChild.hasAttribute('data-collage-insert'));
+      [...originalShells, ...addedShells].forEach((shell,i)=>{
         if(!visible(shell))return;
         const card=shell.querySelector('.collage-piece');
         viewportEffect(card,{...(i%3!==1?{y:{speed:i===3?4:2}}:{}),blur:{level:5,direction:'out-in-out',range:[30,70]}},{anchor:shell,factor:strength,blurTarget:card.querySelector('img'),name:`artwork-${i}`});

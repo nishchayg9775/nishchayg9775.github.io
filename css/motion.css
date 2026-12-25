@@ -123,8 +123,8 @@ html[data-camera-preload="playing"] .hero-layer-image {
   .deck-frame > span { font-size: 11px; line-height: 1.35; }
 }
 
-.archive-sticky h2, .archive-sticky h2 > span { color: #6B86C7; }
-.hero-name, #archive-title { opacity: .5; }
+.hero-name, #archive-title { color: #6B86C7; opacity: .5; }
+#archive-title > span { color: inherit; }
 .archive-explore-placeholder {
   display: inline-flex;
   gap: 20px;
@@ -166,7 +166,6 @@ html[data-camera-preload="playing"] .hero-layer-image {
   .hero-fullname{display:none}
   .hero-role{position:absolute;top:calc(42px + 18.9vw);left:0;width:100%;margin:0}
 }
-.hero-name{color:#6B86C7}
 .hero-portrait-wrap{--portrait-fade:linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.8) 72%,rgba(0,0,0,.28) 85%,transparent 94%,transparent 100%);-webkit-mask-image:var(--portrait-fade);mask-image:var(--portrait-fade)}
 .hero-bottom>a{min-height:44px;font-size:12px;font-weight:600;line-height:1.2;color:var(--ink)}
 @media(max-width:600px){.hero-bottom{min-height:44px}.hero-bottom>a{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap}}
@@ -194,7 +193,6 @@ html[data-camera-preload="playing"] .hero-layer-image {
 .motion-color-flow :is(.intro-statement>span,.section-heading h2>span,.work-display>span,.about-content>h2>span,.stats-row dt,.experience-role>p,.experience-stats strong,.process-card>span,.process-card>small,.archive-explore,.about-content>.text-link,.services-note,.text-link:hover,.text-link:focus-visible){color:var(--flow-accent,var(--blue))}
 /* The floating action has its own light surface, regardless of the page's animated background. */
 .motion-color-flow .archive-explore.archive-explore-floating{color:var(--blue)}
-.motion-color-flow .archive-sticky h2,.motion-color-flow .archive-sticky h2>span{color:var(--flow-muted,var(--muted))}
 .motion-color-flow .work-tabs button:not([aria-selected=true]),.motion-color-flow .ng-gallery-filter:not([aria-pressed=true]){color:var(--flow-ink,var(--ink))}.motion-color-flow .kinetic-button.button--outline{--kinetic-ink:var(--flow-ink,var(--ink))}
 .motion-color-flow .toolkit{color:var(--flow-ink,var(--ink))}
 .motion-color-flow .toolkit-bottom .text-link{color:var(--flow-muted,var(--muted));transition-property:transform}
@@ -209,6 +207,11 @@ html[data-camera-preload="playing"] .hero-layer-image {
 .intro-cta-flight .kinetic-button{--kinetic-hover:var(--ink);--kinetic-hover-ink:#FFF}.intro-cta-flight .kinetic-button:hover,.intro-cta-flight .kinetic-button:focus-visible{transform:none}
 .collage-piece:hover{scale:1}.case-button:hover .case-image>img,.ng-gallery-card:hover .ng-gallery-card__image{transform:none}.case-button:hover .case-arrow{rotate:0deg}.reference-motion .deck-frame:hover{translate:none;rotate:var(--r)}
 .archive-ornament{position:relative;align-self:center;flex:none;width:clamp(75px,9vw,125px);max-width:55%;aspect-ratio:1;pointer-events:none;rotate:-12deg}.archive-ornament:nth-child(4n){rotate:14deg}.archive-ornament-motion,.archive-ornament img{width:100%;height:100%;object-fit:contain}
+@media (min-width: 1101px) {
+  .collage-item-shell:has(> [data-open-gallery="univest-brokerage-zero"]) {
+    translate: 0 -88px;
+  }
+}
 .reference-motion .work-heading{overflow:clip;padding-bottom:5px}.reference-motion .section-heading,.reference-motion .contact h2{transform-origin:50% 50%}
 @media(min-width:1025px){.reference-motion .deck-spotlight{overflow:clip}.reference-motion .deck-fan{align-items:flex-start;min-height:calc(150vh + 440px);padding-top:0}.reference-motion .deck-frame{position:sticky;top:100px;height:max-content;translate:none;margin-top:var(--deck-delay,0vh)}.reference-motion .deck-frame:nth-child(2){--deck-delay:50vh}.reference-motion .deck-frame:nth-child(3){--deck-delay:100vh}.reference-motion .deck-frame:nth-child(4){--deck-delay:150vh}}
 @media(max-width:800px){.service-flight:nth-child(2),.service-flight:nth-child(4){translate:0 20px}.service-flight:nth-child(3){translate:0 0}.collage-column:nth-child(3) .collage-item-shell:nth-child(even)>.collage-piece{width:100%}}
