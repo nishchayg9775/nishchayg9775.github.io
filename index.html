@@ -47,10 +47,10 @@
       }, 5000);
     })();
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261225-decks">
+  <link rel="stylesheet" href="css/styles.css?v=20261228-blue">
   <link rel="stylesheet" href="css/gallery.css?v=20261212-1">
   <link rel="stylesheet" href="css/kinetics.css?v=20261210-6">
-  <link rel="stylesheet" href="css/motion.css?v=20261222-2">
+  <link rel="stylesheet" href="css/motion.css?v=20261228-accordion">
   <link rel="stylesheet" href="css/about.css?v=20261210-2">
   <script type="application/ld+json">
     {
@@ -103,9 +103,9 @@
   <script defer src="js/data.js?v=20261222-seo"></script>
   <script defer src="js/gallery-data.js?v=20261222-1"></script>
   <script defer src="js/profile-data.js?v=20261222-seo"></script>
-  <script defer src="js/main.js?v=20261222-seo"></script>
+  <script defer src="js/main.js?v=20261228-accordion"></script>
   <script defer src="js/kinetics.js?v=20261211-2"></script>
-  <script defer src="js/motion.js?v=20261222-2"></script>
+  <script defer src="js/motion.js?v=20261228-blue"></script>
   <script defer src="js/gallery.js?v=20261222-seo"></script>
 </head>
 <body>
@@ -131,48 +131,46 @@
       <button id="camera-replay" class="camera-replay" type="button" hidden>Replay intro with sound</button>
     </section>
     <section class="intro section-pad" id="intro"><p class="eyebrow" data-reveal>Fintech and publishing</p><h2 class="intro-statement" data-reveal>Design for<br><span>growth teams.</span></h2><p class="intro-copy" data-reveal>At Univest, I design performance ads for fintech app campaigns. Before that, I worked on payment brand identities and pitch decks at Payomatix, and book covers and editorial graphics at Upkar Prakashan.</p><a href="#about" class="button button--ink" data-reveal>About Nishchay <span class="arrow" aria-hidden="true">↗</span></a><dl class="stats-row" id="stats-row" aria-label="Career in numbers"></dl></section>
-    <section class="services section-pad" id="services" aria-labelledby="services-title"><div class="section-heading" data-reveal><p class="eyebrow">What I work on</p><h2 id="services-title">Graphic design<br><span>services.</span></h2></div><div class="services-grid" id="services-grid">
-        <article class="service-card">
-          <div class="service-art"><img src="assets/decor/blue-asterisk.svg" width="320" height="320" alt="" loading="lazy"></div>
-          <h3>Performance Ad Design</h3>
-          <p>Paid social and app acquisition creatives with distinct hooks for testing.</p>
-          <details class="service-detail">
-            <summary>What’s included <span aria-hidden="true">+</span></summary>
-            <p>I design static ads for fintech campaigns, including Demat account acquisition, product offers and seasonal promotions. I plan the headline, offer and call to action for mobile and give required disclosure copy room in the layout.</p>
-            <div><span>Paid social</span><span>App campaigns</span><span>A/B variants</span></div>
-          </details>
-        </article>
-        <article class="service-card">
-          <div class="service-art"><img src="assets/decor/blue-loop.svg" width="320" height="320" alt="" loading="lazy"></div>
-          <h3>Pitch Deck Design</h3>
-          <p>Investor decks, sales presentations and market-entry proposals.</p>
-          <details class="service-detail">
-            <summary>What’s included <span aria-hidden="true">+</span></summary>
-            <p>I organise the argument slide by slide, then design the charts, diagrams and page layouts. The Payomatix and PayAgency case study includes a 44-page Oman proposal, product presentations and a partnership pitch.</p>
-            <div><span>Investor decks</span><span>Sales decks</span><span>Data visualisation</span></div>
-          </details>
-        </article>
-        <article class="service-card">
-          <div class="service-art"><img src="assets/decor/blue-spark.svg" width="320" height="320" alt="" loading="lazy"></div>
-          <h3>Brand Identity Design</h3>
-          <p>Visual identities, brand guides and templates for teams publishing regularly.</p>
-          <details class="service-detail">
-            <summary>What’s included <span aria-hidden="true">+</span></summary>
-            <p>I define the type, colour and layout rules and show how they work on real assets. The Payomatix brand guide covers how the same identity can work across social posts, product campaigns and presentations.</p>
-            <div><span>Brand guidelines</span><span>Visual identity</span><span>Campaign templates</span></div>
-          </details>
-        </article>
-        <article class="service-card">
-          <div class="service-art"><img src="assets/decor/blue-orbit.svg" width="320" height="320" alt="" loading="lazy"></div>
-          <h3>Design Beyond the Ad</h3>
-          <p>Landing page graphics, banners, emails, push and in-app creative.</p>
-          <details class="service-detail">
-            <summary>What’s included <span aria-hidden="true">+</span></summary>
-            <p>When an ad and landing page use different headlines or artwork, visitors have to work out whether the offer is the same. I design the supporting formats together so the product and offer stay recognisable after the click.</p>
-            <div><span>Landing page graphics</span><span>Marketing emails</span><span>In-app creative</span></div>
-          </details>
-        </article>
-      </div><a href="#contact" class="text-link services-note">Discuss a design brief <span aria-hidden="true">↗</span></a></section>
+    <section class="services section-pad" id="services" aria-labelledby="services-title">
+      <header class="services-header">
+        <p class="services-kicker"><span aria-hidden="true">03 /</span> Services</p>
+        <h2 id="services-title">Graphic design for brands<br><span>and marketing teams.</span></h2>
+        <svg class="services-arrow" viewBox="0 0 250 128" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path pathLength="1000" d="M8 48C61 8 144 7 146 44C148 79 83 89 94 48C106 4 223 13 221 113"/>
+          <path pathLength="1000" d="M197 95Q211 104 221 114Q229 99 242 88"/>
+        </svg>
+      </header>
+      <div class="services-grid" id="services-grid">
+        <details class="service-card" name="services">
+          <summary><h3><span aria-hidden="true">01</span><span>Performance Ad Design</span></h3></summary>
+          <div class="service-body">
+            <p>I design paid social ads for app installs and product offers. Each variation tests a different headline or visual, with room for the disclosures your campaign needs.</p>
+            <a href="#contact">Discuss a campaign <span aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+        <details class="service-card" name="services" open>
+          <summary><h3><span aria-hidden="true">02</span><span>Pitch Deck Design</span></h3></summary>
+          <div class="service-body">
+            <p>I turn rough notes and spreadsheets into investor decks, sales presentations and proposals. I plan the story slide by slide, then design the charts and diagrams that make your case.</p>
+            <a href="#contact">Discuss a deck <span aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+        <details class="service-card" name="services">
+          <summary><h3><span aria-hidden="true">03</span><span>Brand Identity Design</span></h3></summary>
+          <div class="service-body">
+            <p>I build brand guides around the work your team produces every week. You get type, colour and layout rules, plus reusable templates for social posts, presentations and campaigns.</p>
+            <a href="#contact">Discuss your brand <span aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+        <details class="service-card" name="services">
+          <summary><h3><span aria-hidden="true">04</span><span>Design Beyond the Ad</span></h3></summary>
+          <div class="service-body">
+            <p>I carry the headline and artwork from your ad into landing pages, emails, banners and in-app messages so people recognise the offer after they click.</p>
+            <a href="#contact">Discuss a project <span aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+      </div>
+    </section>
     <section class="visual-archive" id="archive" aria-labelledby="archive-title"><div class="archive-sticky"><p class="eyebrow">Ad creatives, posters and editorial design</p><h2 id="archive-title">Visual<br><span>Archive.</span></h2><a class="archive-explore" href="#gallery" data-show-archive>See all 184 pieces <span aria-hidden="true">↗</span></a></div><div class="archive-collage" id="archive-collage"></div><div class="archive-end"><span>Explore the design stories behind the artwork.</span><a href="#work" class="round-link" aria-label="Continue to selected work">↓</a></div></section>
     <section class="toolkit section-pad" id="skills" aria-labelledby="toolkit-title"><div class="section-heading" data-reveal><p class="eyebrow">Tools and production skills</p><h2 id="toolkit-title">My creative<br><span>toolkit.</span></h2><p>A look at what I use for layout, retouching and concept development.</p></div><div class="tool-stage" id="tool-stage" aria-describedby="tool-instructions"></div><div class="toolkit-bottom"><p id="tool-instructions">Drag a tool card or use the arrow keys to move it.</p><button class="text-link" id="reset-tools" type="button">Reset tool cards <span aria-hidden="true">↺</span></button></div><div class="skills-list" id="skills-list"></div></section>
     <section class="work section-pad" id="work" aria-labelledby="work-title">

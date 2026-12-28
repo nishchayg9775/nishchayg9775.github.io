@@ -171,6 +171,22 @@
   reduced.addEventListener('change',initMotion);
   initMotion();
   document.fonts?.ready.then(scheduleRefresh);window.addEventListener('load',scheduleRefresh,{once:true});
+  // Keep one service open, including in browsers without grouped details.
+  const services = $$('.service-card');
+  services.forEach(card => {
+    const summary = card.querySelector('summary');
+    const updateState = () => summary.setAttribute('aria-disabled', String(card.open));
+    updateState();
+    card.addEventListener('toggle', updateState);
+    card.addEventListener('transitionend', event => {
+      if (event.propertyName === 'height') scheduleRefresh();
+    });
+    summary.addEventListener('click', event => {
+      event.preventDefault();
+      if (card.open) return;
+      services.forEach(item => { item.open = item === card; });
+    });
+  });
   $$('details').forEach(d=>d.addEventListener('toggle',scheduleRefresh));
 
 })();

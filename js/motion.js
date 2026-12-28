@@ -21,7 +21,6 @@
       const layer=document.createElement('div');layer.className='hero-layer-scroll';
       img.before(shell);shell.append(layer);layer.append(img);img.className='hero-layer-image';img.removeAttribute('data-parallax');
     });
-    $$('.service-card').forEach(card=>{if(card.parentElement.classList.contains('service-flight'))return;const shell=document.createElement('div');shell.className='service-flight';card.before(shell);shell.append(card);});
     $$('.collage-piece').forEach(card=>{if(card.parentElement.classList.contains('collage-item-shell'))return;const shell=document.createElement('div');shell.className='collage-item-shell';card.before(shell);shell.append(card);});
     const work=$('.work-display');if(work&&!work.parentElement.classList.contains('motion-slide-mask')){const shell=document.createElement('div');shell.className='motion-slide-mask';work.before(shell);shell.append(work);}
     const intro=$('.intro-copy');if(intro&&!intro.parentElement.classList.contains('intro-copy-flight')){const shell=document.createElement('div');shell.className='intro-copy-flight';intro.before(shell);shell.append(intro);}
@@ -111,6 +110,42 @@
     }
   }
 
+  function serviceReveal(){
+    const header=$('.services-header');
+    const grid=$('#services-grid');
+    if(!visible(header)||!visible(grid))return;
+    const stacked=matchMedia('(max-width:800px)').matches;
+    const cards=grid.querySelectorAll('.service-card');
+
+    // Draw the loop first, then its tip as the cards come into view.
+    const heading=gsap.timeline({scrollTrigger:{
+      id:'ng-services-heading',trigger:header,start:'top 96%',
+      endTrigger:grid,end:'top 68%',scrub:.35
+    }});
+    heading.from('.services-kicker, #services-title',{
+      y:28,opacity:.25,duration:.65,stagger:.1,ease:'power2.out'
+    }).from('.services-arrow path:first-child',{
+      strokeDashoffset:1000,duration:.75,ease:'none'
+    },.25).from('.services-arrow path:last-child',{
+      strokeDashoffset:1000,duration:.15,ease:'none'
+    });
+
+    // Anchor to the grid so opening a service never moves the scroll trigger.
+    gsap.from(cards,{
+      x:i=>stacked?(i%2?36:-36):(1.5-i)*68,
+      y:i=>stacked?28:76+Math.abs(1.5-i)*32,
+      rotation:i=>stacked?(i%2?3:-3):(i-1.5)*7,
+      scale:stacked ? .96 : .9,
+      opacity:.35,
+      stagger:.12,
+      ease:'back.out(1.2)',
+      scrollTrigger:{
+        id:'ng-services-cards',trigger:grid,start:'top 98%',
+        end:stacked?'top 38%':'top 54%',scrub:.4
+      }
+    });
+  }
+
   function colorFlow(){
     // The archive hands over to a blue toolkit chapter, matching the reference's light-to-dark beat.
     const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#FFFFFF'],['.process','#F7FAFF'],['.experience','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
@@ -179,10 +214,11 @@
       viewportEffect($('.intro-copy'),{scale:{speed:1,direction:'in-out',range:[20,80]}},{anchor:$('.intro-copy-flight'),factor:strength,name:'intro-scale'});
       viewportEffect($('.intro-cta-flight'),{scale:{speed:1,direction:'out-in-out',range:[20,80]}},{anchor:$('#intro'),factor:strength,name:'intro-cta-scale'});
       characterReveal($('.intro-statement'));
+      serviceReveal();
       characterReveal($('#archive-title'));
       if(desktop.matches){
-        [$('#services-title'),$('#toolkit-title')].filter(Boolean).forEach((title,i)=>viewportEffect(title,{y:{speed:2,range:[0,73]},scale:{speed:1,direction:'out-in',range:[20,80]}},{anchor:title.closest('.section-heading'),name:`stage-title-${i}`}));
-        $$('.service-flight').forEach((shell,i)=>viewportEffect(shell,{y:{speed:i===3?1:2,negative:i%2===1},rotation:{speed:.5,negative:i%2===1,range:[30,70]}},{anchor:$('#services-grid'),name:`service-${i}`}));
+        const toolkitTitle=$('#toolkit-title');
+        if(toolkitTitle)viewportEffect(toolkitTitle,{y:{speed:2,range:[0,73]},scale:{speed:1,direction:'out-in',range:[20,80]}},{anchor:toolkitTitle.closest('.section-heading'),name:'stage-title-1'});
       }
       const collageShells = $$('.collage-item-shell');
       const originalShells = collageShells.filter(shell => !shell.firstElementChild.hasAttribute('data-collage-insert'));
