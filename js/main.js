@@ -12,7 +12,28 @@
   try { userPaused=localStorage.getItem('ng-motion-paused')==='true'; } catch {}
 
   put('#stats-row', (P.stats || []).map(s=>`<div><dt>${esc(s.value)}${esc(s.suffix)}</dt><dd>${esc(s.label)}</dd></div>`).join(''));
-  put('#about-chapters',(P.about?.chapters||[]).map(c=>`<article class="about-chapter" data-reveal><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p></article>`).join(''));
+  const chapterIcons = {
+    origin: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    now: 'M3 18l7-7 4 4 7-9m-7 0h7v7',
+    method: 'M4 6h6m4 0h6M4 18h10m4 0h2M14 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m4 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0'
+  };
+  put('#about-chapters',(P.about?.chapters||[]).map(c=>`
+    <article class="about-chapter">
+      <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${chapterIcons[c.id]}"/></svg>${esc(c.title)}</h3>
+      <p>${esc(c.description)}</p>
+    </article>`).join(''));
+
+  // Compare the three production counts on a common scale.
+  const milestones=(P.experience||[]).filter(job=>job.stats?.length);
+  const maxCount=Math.max(...milestones.map(job=>parseInt(job.stats[0].value,10)));
+  put('#about-numbers',milestones.map(job=>{
+    const {value,label}=job.stats[0];
+    const percent=100*parseInt(value,10)/maxCount;
+    return `<div><dt>${esc(job.company)}</dt><dd><span class="sr-only">${esc(value)}</span><strong aria-hidden="true">${esc(value)}</strong>
+      <span class="about-meter" aria-hidden="true" style="--fill:${percent}%"></span>
+      ${esc(label)}</dd></div>`;
+  }).join(''));
+
   put('#skills-list',(P.skills||[]).map(s=>`<div class="skill-group"><h3>${esc(s.title)}</h3><p>${(s.items||[]).map(esc).join('<br>')}</p></div>`).join(''));
   put('#process-grid',(P.process||[]).map((s,i)=>`<article class="process-card" data-reveal><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p><small>${esc(s.output)}</small></article>`).join(''));
   put('#experience-list',(P.experience||[]).map(e=>`<article class="experience-row" data-reveal><p class="experience-period">${esc(e.period)}</p><div class="experience-role"><h3>${esc(e.role)}</h3><p>${esc(e.company)}</p><small>${esc(e.location)}</small></div><div class="experience-detail"><p>${esc(e.description)}</p><div class="experience-stats">${(e.stats||[]).map(s=>`<div><strong>${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join('')}</div></div></article>`).join(''));

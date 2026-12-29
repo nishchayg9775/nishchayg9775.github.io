@@ -42,21 +42,18 @@ window.NG_PROFILE = {
     "chapters": [
       {
         "id": "origin",
-        "label": "Publishing",
-        "title": "I learned design on print deadlines",
-        "description": "I started at Upkar Prakashan in Agra, where I designed more than 200 book covers and prepared artwork across 100+ print titles. I was promoted twice. Working with printers taught me to check the trim, type and final file before calling anything done."
+        "title": "Starting in print",
+        "description": "I joined Upkar Prakashan as an intern and was promoted twice. Working with printers taught me to check the trim, type and spine on every book cover."
       },
       {
         "id": "now",
-        "label": "Fintech",
-        "title": "From payment brands to paid ads",
-        "description": "At Payomatix, I worked on payment brand identities, investor decks and sales presentations. At Univest, my day-to-day work includes designing ad variants for app campaigns and carrying the same offer through to the banner, email or in-app artwork."
+        "title": "Designing for fintech",
+        "description": "At Payomatix, I designed brand identities and pitch decks for payment products. At Univest, I take an idea from a paid ad through to the email or in-app banner."
       },
       {
         "id": "method",
-        "label": "How I work",
-        "title": "I change one thing at a time",
-        "description": "I studied mathematics before working in design. That habit shows up when I test an ad: keep the offer and layout fixed, then change one hook. I use Midjourney and Firefly to try image directions and finish the artwork in Photoshop or Illustrator."
+        "title": "How I test an idea",
+        "description": "I studied mathematics before I became a designer. When I test an ad, I keep the offer and layout fixed and change just the headline. That way I know what I’m comparing."
       }
     ],
     "facts": [

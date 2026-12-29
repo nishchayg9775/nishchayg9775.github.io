@@ -146,9 +146,68 @@
     });
   }
 
+  function aboutReveal(){
+    const portrait=$('.about-portrait');
+    if(!visible(portrait))return;
+    const columns=matchMedia('(min-width:1101px)').matches;
+    // Reset only below the viewport, so scrolling back up never hides a visible card.
+    const entrance=(trigger,id)=>gsap.timeline({scrollTrigger:{
+      id:`ng-about-${id}`,trigger,start:'top 96%',toggleActions:'play none none reset'
+    }});
+
+    entrance($('.about-intro'),'intro')
+      .from('#about-title, .about-intro p',{y:24,opacity:0,duration:.65,stagger:.1,ease:'power3.out'});
+    entrance($('.about-milestones'),'heading')
+      .from('.about-milestones > *',{y:14,opacity:0,duration:.45,stagger:.08,ease:'power2.out'});
+
+    // The portrait stays in its grid cell while the image settles inside the frame.
+    gsap.from('#about-image',{
+      scale:1.1,yPercent:3,ease:'power2.out',
+      scrollTrigger:{id:'ng-about-portrait',trigger:portrait,start:'top bottom',end:'top 36%',scrub:.45}
+    });
+    const caption=portrait.querySelector('figcaption');
+    entrance(caption,'caption')
+      .from(caption,{y:30,opacity:0,duration:.55,ease:'power3.out'})
+      .from(caption.querySelector('svg'),{rotation:-90,scale:.45,duration:.65,ease:'back.out(1.6)'},.12)
+      .fromTo(caption,{'--glint':'-100%'},{'--glint':'100%',duration:.95,ease:'power1.inOut'},.24);
+
+    // Trigger by card rather than column so stacked cards wait for their turn on phones.
+    $$('#about-numbers > div, .about-chapter').forEach((card,i)=>{
+      const number=card.querySelector('strong');
+      const side=number?-1:1;
+      const delay=columns?(i%3)*.075+(number?0:.08):0;
+      const timeline=entrance(card,`card-${i}`);
+      timeline.from(card,{
+        x:columns?side*48:0,y:columns?24:32,rotation:columns?side*3:0,
+        scale:.96,opacity:0,duration:.65,ease:'back.out(1.25)'
+      },delay);
+      if(!number){
+        timeline.from(card.querySelector('svg'),{
+          scale:.4,rotation:-22,duration:.55,ease:'back.out(2)'
+        },delay+.16);
+        return;
+      }
+
+      const label=number.textContent;
+      const total=parseInt(label,10);
+      const meter=card.querySelector('.about-meter');
+      const counter={progress:0};
+      // Keep the accessible label and the bar's actual fill intact across replays.
+      remember(meter);
+      gsap.core.context().add(()=>()=>{number.textContent=label;});
+      timeline.to(counter,{
+        progress:1,duration:1.15,ease:'power2.out',
+        onUpdate:()=>{
+          number.textContent=label.replace(/^\d+/,Math.round(total*counter.progress));
+          meter.style.setProperty('--progress',counter.progress);
+        }
+      },delay);
+    });
+  }
+
   function colorFlow(){
     // The archive hands over to a blue toolkit chapter, matching the reference's light-to-dark beat.
-    const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#FFFFFF'],['.process','#F7FAFF'],['.experience','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
+    const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#F7FAFF'],['.process','#F7FAFF'],['.experience','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
     root.classList.add('motion-color-flow');remember(document.body);
     const luminance=rgb=>rgb.map(value=>{const v=value/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((total,value,i)=>total+value*[.2126,.7152,.0722][i],0);
     const palette=[['#11254B',[17,37,75]],['#61708D',[97,112,141]],['#2457EB',[36,87,235]],['#FFFFFF',[255,255,255]],['#000000',[0,0,0]]].map(([hex,rgb])=>({hex,lum:luminance(rgb)}));
@@ -240,22 +299,9 @@
       }else{
         characterReveal(work,'wordsDown');characterReveal($('#decks-title'),'wordsDown');characterReveal($('.contact h2'),'wordsDown');
       }
-      // Smooth scrubbed reveals and independently moving layers, following the site's motion grammar.
-      const aboutCard=$('.about-editorial');
-      if(aboutCard){
-        const aboutTl=gsap.timeline({scrollTrigger:{id:'ng-about-card',trigger:$('.about-visual'),start:'top bottom+=100',end:'top 35%',scrub:1.2,invalidateOnRefresh:true}});
-        aboutTl.fromTo(aboutCard,{clipPath:'inset(16% 8% 16% 8% round 26px)',y:70,rotation:desktop.matches?-4:-2,scale:.91,opacity:.35},{clipPath:'inset(0% 0% 0% 0% round 26px)',y:0,rotation:0,scale:1,opacity:1,duration:1,ease:'none'},0)
-          .fromTo('.about-years',{yPercent:48,opacity:0,rotation:4,scale:.88},{yPercent:0,opacity:1,rotation:0,scale:1,duration:.7,ease:'none'},.18)
-          .fromTo('.about-editorial-top,.about-editorial-main p,.about-editorial-bottom',{y:35,opacity:0},{y:0,opacity:1,stagger:.09,duration:.48,ease:'none'},.34)
-          .fromTo('.about-side-note',{y:30,opacity:0,rotation:-4},{y:0,opacity:1,rotation:0,duration:.42,ease:'none'},.55);
-        gsap.fromTo('.about-orbit',{rotation:-85,scale:.7,x:55,y:35},{rotation:100,scale:1.08,x:-15,y:-30,ease:'none',scrollTrigger:{id:'ng-about-orbit',trigger:$('.about-visual'),start:'top bottom',end:'bottom top',scrub:1.1}});
-      }
-      $$('.about-chapter').forEach((chapter,i)=>{
-        const tl=gsap.timeline({scrollTrigger:{id:`ng-about-chapter-${i}`,trigger:chapter,start:'top 92%',end:'top 53%',scrub:1}});
-        tl.fromTo(chapter.querySelectorAll('.eyebrow,h3,p:last-child'),{y:32,opacity:0},{y:0,opacity:1,stagger:.17,duration:.65,ease:'none'},0);
-      });
-      ['#about-title','#process-title','#experience-title','#testimonials-title'].forEach(sel=>characterReveal($(sel),'wordsDown'));
-      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),...$$('.about-chapter'),...['#about-title','#process-title','#experience-title','#testimonials-title'].map($)]);
+      aboutReveal();
+      ['#process-title','#experience-title','#testimonials-title'].forEach(sel=>characterReveal($(sel),'wordsDown'));
+      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),...['#process-title','#experience-title','#testimonials-title'].map($)]);
       $$('[data-reveal]').filter(el=>!skip.has(el)&&!played.has(el)).forEach(el=>gsap.from(el,{y:20,opacity:0,duration:1.5,ease:'expo.out',scrollTrigger:{trigger:el,start:'top bottom',once:true},onComplete:()=>played.add(el)}));
     });
     ScrollTrigger.refresh();

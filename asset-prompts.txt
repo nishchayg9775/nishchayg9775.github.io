@@ -10,3 +10,9 @@ blue-asterisk.svg: rounded twelve-arm radial flower/star.
 blue-loop.svg: tilted sculptural elliptical loop with a restrained dimensional highlight.
 blue-spark.svg: soft four-point concave spark.
 blue-orbit.svg: three intersecting elliptical orbital lines surrounding a small blue sphere.
+
+ABOUT PORTRAIT V2
+Tool: built-in ImageGen
+Inputs: assets/profile/about-portrait.jpg and assets/profile/portrait-hero-560.webp
+Web asset: assets/profile/about-portrait-v2.webp (1122 × 1402)
+Prompt: Use case: identity-preserve. Create one 4:5 vertical photographic portrait for a graphic designer’s About page. Image 1 is the identity reference. Image 2 is the pose reference of the same person. Preserve his exact features, age, skin tone, clear glasses, dark wavy hair and beard. Keep his gaze toward the right, chin slightly raised. Frame from mid-chest up, full hair visible with 15 percent headroom, dark shoulders filling the bottom. Plain black crew neck. Pale cool grey studio backdrop, directional soft light from the right, deep soft shadows on the left, muted natural colours, fine skin texture, restrained editorial photography. No lettering, frames, overlays or cutout edge.
