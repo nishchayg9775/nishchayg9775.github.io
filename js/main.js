@@ -35,7 +35,24 @@
   }).join(''));
 
   put('#skills-list',(P.skills||[]).map(s=>`<div class="skill-group"><h3>${esc(s.title)}</h3><p>${(s.items||[]).map(esc).join('<br>')}</p></div>`).join(''));
-  put('#experience-list',(P.experience||[]).map(e=>`<article class="experience-row" data-reveal><p class="experience-period">${esc(e.period)}</p><div class="experience-role"><h3>${esc(e.role)}</h3><p>${esc(e.company)}</p><small>${esc(e.location)}</small></div><div class="experience-detail"><p>${esc(e.description)}</p><div class="experience-stats">${(e.stats||[]).map(s=>`<div><strong>${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join('')}</div></div></article>`).join(''));
+  // Travel from the first role to the current one. Keep About in résumé order.
+  const stops=[...(P.experience||[])].reverse();
+  put('.ridge-years',stops.map(e=>`
+    <button type="button" aria-label="${esc(e.year)}, ${esc(e.company)}" aria-controls="${esc(e.id)}">${esc(e.year)}</button>`).join(''));
+  put('.ridge-cities',stops.map(e=>`
+    <button type="button" aria-controls="${esc(e.id)}">${esc(e.location)}</button>`).join(''));
+  put('#experience-list',stops.map(e=>`
+    <article class="ridge-job" id="${esc(e.id)}">
+      <div class="ridge-title">
+        <p>${esc(e.period)} · ${esc(e.location)}</p>
+        <h3>${esc(e.company)}</h3>
+        <p>${esc(e.role)}</p>
+      </div>
+      <div class="ridge-detail">
+        <p>${esc(e.description)}</p>
+        <ul>${(e.stats||[]).map(s=>`<li><strong>${esc(s.value)}</strong> ${esc(s.label)}</li>`).join('')}</ul>
+      </div>
+    </article>`).join(''));
   put('#education-list',(P.education||[]).map(s=>`<p>${esc(s)}</p>`).join(''));
   put('#testimonials-grid',(P.testimonials||[]).map(q=>`<figure class="quote-card" data-reveal><span class="quote-mark" aria-hidden="true">“</span><blockquote>${esc(q.quote)}</blockquote><cite>${esc(q.name)}</cite><p>${esc(q.role)}</p></figure>`).join(''));
   put('#clients-list',(P.clients||[]).map(c=>`<span class="client-name">${esc(c)}</span>`).join(''));

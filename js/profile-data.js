@@ -170,7 +170,7 @@ window.NG_PROFILE = {
       "role": "Senior Graphic Designer",
       "company": "Univest",
       "location": "Gurgaon",
-      "description": "I design performance creative for Univest across paid ads, app campaigns and post-click formats. I work with growth, product and content teams on variants built around specific acquisition or retention goals.",
+      "description": "I design paid ads for Univest, then carry the offer through to the email or in-app banner people see next.",
       "stats": [
         {
           "value": "250+",
@@ -193,7 +193,7 @@ window.NG_PROFILE = {
       "role": "Visual Designer",
       "company": "Payomatix Technologies",
       "location": "Greater Noida",
-      "description": "I designed brand identities and marketing assets for payment products, along with investor decks and sales presentations for fintech and banking audiences.",
+      "description": "I designed identities for payment products and turned complex banking workflows into sales and investor decks.",
       "stats": [
         {
           "value": "300+",
@@ -216,7 +216,7 @@ window.NG_PROFILE = {
       "role": "Graphic Designer",
       "company": "Upkar Prakashan",
       "location": "Agra",
-      "description": "I joined Upkar Prakashan as an intern and was promoted twice. I designed book covers, prepared print-ready files and created Hindi editorial graphics and YouTube thumbnails for Pratiyogita Darpan.",
+      "description": "I joined as an intern and earned two promotions. I designed book covers and Hindi editorial graphics for Pratiyogita Darpan.",
       "stats": [
         {
           "value": "200+",

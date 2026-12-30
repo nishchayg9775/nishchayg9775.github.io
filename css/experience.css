@@ -1,0 +1,212 @@
+/* Ridgeline. The stage has a natural minimum height so zooming never clips a job. */
+.experience {
+  scroll-margin-top: -110px;
+  --ridge-base: #1137ab;
+  --ridge-side: max(6vw, (100vw - 1550px) / 2);
+  --ridge-unit: min(1vw, 1.62svh);
+}
+.ridge-journey { background: #fff; }
+.ridge-journey.is-pinned::after {
+  content: "";
+  display: block;
+  height: calc(var(--legs) * clamp(360px, 82svh, 960px));
+}
+.ridge-stage {
+  position: relative;
+  background: var(--ridge-base);
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 58svh auto;
+  overflow: clip;
+  color: #fff;
+}
+.is-pinned .ridge-stage { position: sticky; top: 0; }
+.ridge-landscape {
+  position: relative;
+  background: linear-gradient(#abd5ff, #f1f9ff 26%, #3168db 59%, var(--ridge-base) 94%);
+}
+/* Feather the edges against the white sections while the stage enters and leaves. */
+.ridge-landscape::after, .ridge-stage::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 55%;
+  background: linear-gradient(#fff 4%, #ffffff00);
+  transform-origin: top;
+  transform: scaleY(var(--ridge-in, 0));
+  pointer-events: none;
+}
+.ridge-stage::after {
+  inset: auto 0 -2px;
+  height: 12svh;
+  background: linear-gradient(#ffffff00, #fff 96%);
+  transform-origin: bottom;
+  transform: scaleY(var(--ridge-out, 0));
+}
+.ridge-landscape canvas, .ridge-cities {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ridge-header {
+  position: absolute;
+  z-index: 1;
+  top: max(12px, 7.5svh - 22px);
+  left: var(--ridge-side);
+  right: var(--ridge-side);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ink);
+}
+#experience-title {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  text-transform: uppercase;
+  font-size: clamp(11px, 1.14vw, 17px);
+  letter-spacing: .12em;
+  line-height: 1.2;
+  font-weight: 625;
+}
+#experience-title::before {
+  content: "";
+  width: .75em;
+  height: .75em;
+  background: var(--blue);
+  border-radius: 2px;
+}
+.ridge-years {
+  display: flex;
+  justify-content: space-between;
+  width: clamp(160px, 26vw, 440px);
+}
+.ridge-years button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: clamp(14px, 1.42vw, 22px);
+  font-weight: 520;
+}
+.ridge-years button::after {
+  content: "";
+  position: absolute;
+  bottom: .24em;
+  left: 3%;
+  width: 94%;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform .36s var(--ease);
+}
+.ridge-years button:is([aria-pressed=true],:hover)::after { transform: scaleX(1); }
+.ridge-years button[aria-pressed=true] { font-weight: 680; color: #1138b5; }
+.ridge-cities button {
+  position: absolute;
+  white-space: nowrap;
+  min-width: 52px;
+  min-height: 44px;
+  transform: translate(-50%, -12px);
+  padding: calc(12px + 1.2em) 5px 7px;
+  line-height: 1.25;
+  font-size: clamp(13px, 1.5vw, 23px);
+  font-weight: 510;
+  text-shadow: 0 1px 5px #09246c, 0 0 12px #133885;
+  letter-spacing: -.018em;
+}
+.ridge-cities button[aria-pressed=true] { font-weight: 700; }
+.ridge-cities button:focus-visible { outline-color: white; }
+#experience-list {
+  display: grid;
+  margin-inline: var(--ridge-side);
+  padding-block: 2svh 6svh;
+  align-content: center;
+}
+.ridge-job {
+  display: grid;
+  grid-template-columns: 48% 46%;
+  justify-content: space-between;
+  align-items: start;
+  font-size: clamp(15px, 1.58 * var(--ridge-unit), 24px);
+  line-height: 1.46;
+  letter-spacing: -.012em;
+}
+.ridge-job[aria-hidden] { grid-area: 1 / 1; }
+.ridge-job[aria-hidden=true] { visibility: hidden; }
+.ridge-title p:first-child {
+  color: #d5e7ff;
+  font-size: max(.87em, 13px);
+  letter-spacing: .01em;
+}
+.ridge-title h3 {
+  font-size: clamp(36px, 5.72 * var(--ridge-unit), 100px);
+  font-weight: 555;
+  letter-spacing: -.069em;
+  line-height: .99;
+  margin: .23em 0;
+}
+.ridge-title p:last-child {
+  font: italic 445 1.55em/1.16 Fraunces, Georgia, serif;
+  letter-spacing: -.04em;
+  color: #d5eaff;
+}
+.ridge-detail ul {
+  margin-top: max(14px, 2 * var(--ridge-unit));
+  padding-top: max(14px, 1.7 * var(--ridge-unit));
+  border-top: 1px solid #ffffff50;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: clamp(12px, 1.24 * var(--ridge-unit), 19px);
+  line-height: 1.2;
+  color: #d0e4ff;
+}
+.ridge-detail strong {
+  display: block;
+  font-size: clamp(26px, 3.25 * var(--ridge-unit), 54px);
+  font-weight: 540;
+  color: white;
+  letter-spacing: -.055em;
+  margin-bottom: .08em;
+}
+@media (max-width: 800px) {
+  .ridge-stage { grid-template-rows: clamp(232px, 47svh, 72vw + 110px) auto; }
+  .ridge-job { grid-template-columns: 1fr; gap: clamp(14px, 2.6svh, 30px); font-size: clamp(14px, 4vw, 19px); }
+  .ridge-title h3 { font-size: min(8.55vw, 56px); }
+  .ridge-title p:last-child { font-size: 1.34em; }
+  .ridge-detail ul { font-size: clamp(11px, 3.1vw, 15px); gap: 6px; }
+  .ridge-detail strong { font-size: clamp(25px, 7.4vw, 38px); }
+  .ridge-header { top: max(9px, 5svh - 22px); }
+  .ridge-cities button { font-size: clamp(12px, 3.3vw, 17px); }
+  #experience-list { padding-block: 10px max(30px, 5svh); }
+}
+@media (max-width: 600px) {
+  .experience { scroll-margin-top: -30px; }
+  #experience-title { font-size: clamp(9px, 2.54vw, 13px); letter-spacing: .08em; }
+  .ridge-header { right: 3.5vw; }
+  .ridge-years { width: max(132px, 46vw); }
+  .ridge-years button { font-size: clamp(12px, 3.45vw, 16px); }
+  .ridge-years button::after { left: 14%; width: 72%; bottom: .6em; }
+}
+@media (max-height: 650px) and (max-width: 800px) {
+  .ridge-stage { grid-template-rows: max(215px, 42svh) auto; }
+  #experience-list { padding-block: 5px 20px; }
+  .ridge-job { font-size: 14px; gap: 12px; }
+  .ridge-title h3 { font-size: min(8.25vw, 36px); }
+  .ridge-detail ul { margin-top: 10px; padding-top: 10px; }
+}
+@media (min-width: 610px) and (max-height: 560px) and (orientation: landscape) {
+  .ridge-stage { grid-template-rows: max(170px, 48svh) auto; }
+  .ridge-header { top: 0; }
+  .ridge-job { grid-template-columns: 46% 50%; font-size: 14px; }
+  .ridge-title h3 { font-size: clamp(27px, 4.6vw, 8svh); }
+  .ridge-title p:last-child { font-size: 1.28em; }
+  #experience-list { padding-block: 8px 15px; }
+  .ridge-detail ul { margin-top: 10px; padding-top: 10px; gap: 6px; font-size: 11px; }
+  .ridge-detail strong { font-size: 23px; }
+  .ridge-cities button { font-size: 12px; }
+  .ridge-years button { font-size: 13px; }
+}
+.motion-paused .ridge-years button::after { transition: none; }

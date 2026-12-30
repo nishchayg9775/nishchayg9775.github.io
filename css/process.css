@@ -1,7 +1,7 @@
 /* The stage sticks for one continuous pass, with native page scrolling. */
 .process {
-  /* The page supplies the background, including the fade from About to Experience. */
-  color: var(--flow-ink, var(--ink));
+  background: #fff;
+  color: var(--ink);
   scroll-margin-top: -110px;
   --step-travel: clamp(280px, 58svh, 610px);
 }
@@ -40,7 +40,7 @@
   content: "";
   width: .68em;
   aspect-ratio: 1;
-  background: var(--flow-accent, var(--blue));
+  background: var(--blue);
   border-radius: 20%;
 }
 .process-body {
@@ -91,11 +91,11 @@
   width: 100%;
   top: 50%;
   height: 2px;
-  background: currentColor;
+  background: var(--blue);
 }
 .process-details { display: grid; }
 .process-step { grid-area: 1 / 1; }
-.process-step[aria-hidden="true"] { visibility: hidden; }
+.process-step[aria-hidden="true"] { opacity: 0; pointer-events: none; user-select: none; }
 .process-step h3 {
   font-size: clamp(23px, 2.5vw, 44px);
   font-weight: 600;
@@ -107,13 +107,13 @@
   display: block;
   font: italic 450 min(8.2vw, 13svh, 140px)/1 Fraunces, Georgia, serif;
   letter-spacing: -.07em;
-  color: var(--flow-accent, var(--blue));
+  color: var(--blue);
   margin-bottom: .22em;
 }
 .process-step p {
   margin-top: clamp(12px, 1.15vw, 22px);
   max-width: 34ch;
-  color: var(--flow-muted, var(--muted));
+  color: var(--muted);
   font-size: clamp(16px, 1.5vw, 23px);
   line-height: 1.5;
   letter-spacing: -.018em;
@@ -129,8 +129,8 @@
   background: currentColor;
   border-radius: 3px;
 }
-.process-track button::before { opacity: .26; }
-.process-track button::after { transform-origin: left; transform: scaleX(var(--fill,0)); }
+.process-track button::before { background: var(--line); }
+.process-track button::after { background: var(--blue); transform-origin: left; transform: scaleX(var(--fill,0)); }
 
 @media (max-width: 800px), (max-aspect-ratio: 4/5) {
   .process-layout { width: 86%; height: min(92svh, 960px); }

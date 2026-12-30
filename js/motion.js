@@ -217,9 +217,23 @@
       .from('.process-details',{y:24,opacity:0,duration:.65,ease:'power2.out'},.22);
   }
 
+  function ridgeReveal(){
+    const journey=$('.ridge-journey');
+    if(!journey)return;
+    gsap.fromTo('.ridge-landscape',{'--ridge-in':1},{'--ridge-in':0,ease:'none',
+      scrollTrigger:{id:'ng-ridge-in',trigger:journey,start:'top bottom',end:'top top',scrub:.2}
+    });
+    // Release the pinned journey before fading the final job into Education.
+    gsap.timeline({scrollTrigger:{
+      id:'ng-ridge-out',trigger:journey,start:'bottom bottom',end:'bottom 12%',scrub:.2
+    }})
+      .fromTo('.ridge-stage',{'--ridge-out':0},{'--ridge-out':1,duration:.45,ease:'power1.out'},0)
+      .to('.ridge-stage',{opacity:0,duration:1,ease:'sine.inOut'},0);
+  }
+
   function colorFlow(){
-    // Toolkit, Type Wheel and Contact share the same animated page background.
-    const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#F7FAFF'],['.process','#2457EB'],['.experience','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
+    // The Type Wheel has its own fixed white surface.
+    const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#F7FAFF'],['.ridge-journey','#FFFFFF'],['.education-row','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
     root.classList.add('motion-color-flow');remember(document.body);
     const luminance=rgb=>rgb.map(value=>{const v=value/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((total,value,i)=>total+value*[.2126,.7152,.0722][i],0);
     const palette=[['#11254B',[17,37,75]],['#61708D',[97,112,141]],['#2457EB',[36,87,235]],['#FFFFFF',[255,255,255]],['#000000',[0,0,0]]].map(([hex,rgb])=>({hex,lum:luminance(rgb)}));
@@ -313,8 +327,9 @@
       }
       aboutReveal();
       processReveal();
-      ['#experience-title','#testimonials-title'].forEach(sel=>characterReveal($(sel),'wordsDown'));
-      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),...['#experience-title','#testimonials-title'].map($)]);
+      ridgeReveal();
+      characterReveal($('#testimonials-title'),'wordsDown');
+      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),$('#testimonials-title')]);
       $$('[data-reveal]').filter(el=>!skip.has(el)&&!played.has(el)).forEach(el=>gsap.from(el,{y:20,opacity:0,duration:1.5,ease:'expo.out',scrollTrigger:{trigger:el,start:'top bottom',once:true},onComplete:()=>played.add(el)}));
     });
     ScrollTrigger.refresh();
