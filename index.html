@@ -47,11 +47,12 @@
       }, 5000);
     })();
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261229-about">
+  <link rel="stylesheet" href="css/styles.css?v=20261230-wheel">
   <link rel="stylesheet" href="css/gallery.css?v=20261212-1">
   <link rel="stylesheet" href="css/kinetics.css?v=20261210-6">
-  <link rel="stylesheet" href="css/motion.css?v=20261229-about">
+  <link rel="stylesheet" href="css/motion.css?v=20261230-wheel">
   <link rel="stylesheet" href="css/about.css?v=20261229-reveal">
+  <link rel="stylesheet" href="css/process.css?v=20261230-flow">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -102,10 +103,10 @@
   <script defer src="js/vendor/InertiaPlugin.min.js?v=3.13.0"></script>
   <script defer src="js/data.js?v=20261222-seo"></script>
   <script defer src="js/gallery-data.js?v=20261222-1"></script>
-  <script defer src="js/profile-data.js?v=20261229-about"></script>
-  <script defer src="js/main.js?v=20261229-reveal"></script>
+  <script defer src="js/profile-data.js?v=20261230-wheel"></script>
+  <script defer src="js/main.js?v=20261230-wheel"></script>
   <script defer src="js/kinetics.js?v=20261211-2"></script>
-  <script defer src="js/motion.js?v=20261229-reveal"></script>
+  <script defer src="js/motion.js?v=20261230-flow"></script>
   <script defer src="js/gallery.js?v=20261222-seo"></script>
 </head>
 <body>
@@ -314,7 +315,19 @@
         </div>
       </div>
     </section>
-    <section class="process section-pad" id="process" aria-labelledby="process-title"><div class="section-heading section-heading--left" data-reveal><p class="eyebrow">From brief to delivery</p><h2 id="process-title">How I<br><span>design.</span></h2><p>I define the action first, then use the brief to decide what to design and what to test.</p></div><div class="process-grid" id="process-grid"></div></section>
+    <section class="process" id="process" aria-labelledby="process-title">
+      <div class="process-stage">
+        <div class="process-layout">
+          <h2 id="process-title">How I design</h2>
+          <div class="process-body">
+            <div class="process-wheel" role="group" aria-label="Design steps"></div>
+            <div class="process-dial" aria-hidden="true"></div>
+            <div class="process-details" aria-live="polite" aria-atomic="true"></div>
+          </div>
+          <div class="process-track" role="group" aria-label="Jump to a step"></div>
+        </div>
+      </div>
+    </section>
     <section class="experience section-pad" id="experience" aria-labelledby="experience-title"><div class="section-heading section-heading--left" data-reveal><p class="eyebrow">Univest, Payomatix and Upkar Prakashan</p><h2 id="experience-title">Design<br><span>experience.</span></h2></div><div id="experience-list"></div><div class="education-row"><p class="eyebrow">Education</p><div id="education-list"></div><a class="button button--outline" href="assets/Nishchay_Gupta_Resume.pdf" download>Download résumé <span aria-hidden="true">↓</span></a></div></section>
     <section class="testimonials section-pad" id="testimonials" aria-labelledby="testimonials-title"><div class="section-heading" data-reveal><p class="eyebrow">Client and team feedback</p><h2 id="testimonials-title">Testimonials.</h2></div><div id="testimonials-grid" class="testimonials-grid"></div></section>
     <section class="clients" id="clients" aria-label="Brands I have worked with"><p class="eyebrow">Brands I’ve worked with</p><div id="clients-list"></div></section>

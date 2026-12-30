@@ -22,6 +22,7 @@ SOURCES = [
     "css/kinetics.css",
     "css/motion.css",
     "css/about.css",
+    "css/process.css",
     "js/preloader.js",
     "js/data.js",
     "js/gallery-data.js",

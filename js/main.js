@@ -35,7 +35,6 @@
   }).join(''));
 
   put('#skills-list',(P.skills||[]).map(s=>`<div class="skill-group"><h3>${esc(s.title)}</h3><p>${(s.items||[]).map(esc).join('<br>')}</p></div>`).join(''));
-  put('#process-grid',(P.process||[]).map((s,i)=>`<article class="process-card" data-reveal><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p><small>${esc(s.output)}</small></article>`).join(''));
   put('#experience-list',(P.experience||[]).map(e=>`<article class="experience-row" data-reveal><p class="experience-period">${esc(e.period)}</p><div class="experience-role"><h3>${esc(e.role)}</h3><p>${esc(e.company)}</p><small>${esc(e.location)}</small></div><div class="experience-detail"><p>${esc(e.description)}</p><div class="experience-stats">${(e.stats||[]).map(s=>`<div><strong>${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join('')}</div></div></article>`).join(''));
   put('#education-list',(P.education||[]).map(s=>`<p>${esc(s)}</p>`).join(''));
   put('#testimonials-grid',(P.testimonials||[]).map(q=>`<figure class="quote-card" data-reveal><span class="quote-mark" aria-hidden="true">“</span><blockquote>${esc(q.quote)}</blockquote><cite>${esc(q.name)}</cite><p>${esc(q.role)}</p></figure>`).join(''));
@@ -107,6 +106,155 @@
   put('#deck-fan',decks.slice(0,4).map((g,i)=>`<button type="button" class="deck-frame" style="--r:${[-11,-4,5,12][i]}deg" data-open-gallery="${esc(g.id)}" aria-label="Explore ${esc(g.title)}"><img src="${esc(g.cover[0])}" width="${g.cover[1]}" height="${g.cover[2]}" alt="${esc(g.title)}" loading="lazy"><span>${esc(g.title)} · ${g.pages?.length||1} pages</span></button>`).join(''));
   let refreshTimer;
   function scheduleRefresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>window.ScrollTrigger?.refresh(),150);}
+
+  function initProcess(steps){
+    const section=$('#process');
+    if(!section||!steps?.length)return;
+    const stage=section.querySelector('.process-stage');
+    const wheel=section.querySelector('.process-wheel');
+    const last=steps.length-1;
+    const label=(step,i)=>`Step ${i+1} of ${steps.length}, ${esc(step.title)}`;
+    section.style.setProperty('--intervals',last);
+    wheel.innerHTML=steps.map((step,i)=>`
+      <button type="button" class="process-word" aria-controls="${esc(step.id)}"
+        aria-label="${label(step,i)}">${esc(step.word)}.</button>`).join('');
+    put('.process-details',steps.map((step,i)=>`
+      <article id="${esc(step.id)}" class="process-step" aria-hidden="${i!==0}">
+        <h3><span class="process-number">${String(i+1).padStart(2,'0')}.</span>${esc(step.title)}</h3>
+        <p>${esc(step.description)}</p>
+      </article>`).join(''));
+    put('.process-track',steps.map((step,i)=>`
+      <button type="button" aria-controls="${esc(step.id)}" aria-label="${label(step,i)}"></button>`).join(''));
+    const words=[...wheel.children];
+    const panels=$$('.process-step');
+    const track=$$('.process-track button');
+    const clamp=n=>Math.min(1,Math.max(0,n));
+    let active=-1, position=0, target=0, speed=0, pitch=0;
+    let frame=0, previousTime=0, settle, travel=0;
+
+    function render(value,animate){
+      const next=Math.round(value);
+      if(next!==active){
+        const direction=Math.sign(next-active);
+        panels.forEach((panel,i)=>{
+          const current=i===next;
+          panel.setAttribute('aria-hidden',String(!current));
+          words[i].setAttribute('aria-pressed',String(current));
+          track[i].setAttribute('aria-current',String(current));
+        });
+        active=next;
+        if(animate){
+          [...panels[next].children].forEach((part,i)=>{
+            part.getAnimations().forEach(animation=>animation.cancel());
+            part.animate([
+              {opacity:0,transform:`translateY(${direction*(i?15:23)}px)`},
+              {opacity:1,transform:'translateY(0)'}
+            ],{duration:420,delay:i*45,fill:'backwards',easing:'cubic-bezier(.18,.86,.24,1)'});
+          });
+        }
+      }
+      // Project each word onto a cylinder. Wrap at the masked back edge.
+      words.forEach((word,i)=>{
+        let offset=i-value;
+        if(offset>steps.length/2)offset-=steps.length;
+        if(offset< -steps.length/2)offset+=steps.length;
+        const angle=offset*.48;
+        const y=Math.sin(angle)*pitch*2.2;
+        const z=(Math.cos(angle)-1)*pitch*1.85;
+        const distance=Math.abs(offset);
+        word.style.transform=`translate3d(0,calc(-50% + ${y}px),${z}px) rotateX(${-offset*24}deg)`;
+        word.style.opacity=(.23+.77*(1-clamp(distance)))*clamp((2.5-distance)*2);
+        track[i].style.setProperty('--fill',clamp(value+1-i));
+      });
+    }
+
+    // Critically damped spring, integrated in seconds so it tracks the same
+    // way on a phone, a trackpad and a high refresh rate monitor.
+    function tick(now){
+      const dt=Math.max(0,Math.min(.064,(now-previousTime)/1000));
+      previousTime=now;
+      const omega=21, delta=position-target, decay=Math.exp(-omega*dt);
+      const impulse=speed+omega*delta;
+      position=target+(delta+impulse*dt)*decay;
+      speed=(speed-omega*impulse*dt)*decay;
+      if(Math.abs(position-target)<.0005&&Math.abs(speed)<.01){
+        position=target;
+        speed=0;
+        frame=0;
+      }else frame=requestAnimationFrame(tick);
+      render(position,true);
+    }
+
+    function move(value,instant=false){
+      target=value;
+      if(instant||!motionEnabled()){
+        cancelAnimationFrame(frame);
+        speed=frame=0;
+        position=Math.round(value);
+        render(position,false);
+      }else if(!frame&&target!==position){
+        previousTime=performance.now();
+        frame=requestAnimationFrame(tick);
+      }
+    }
+
+    // Read the actual section edge, including layout changes above the wheel
+    // when gallery items load or the visitor switches off site animation.
+    function scrollStep(){
+      if(!travel)return;
+      const value=clamp(-section.getBoundingClientRect().top/travel)*last;
+      if((value===0||value===last)&&value===target)return;
+      clearTimeout(settle);
+      const base=Math.floor(value);
+      const t=clamp((value-base-.14)/.72);
+      move(base+t*t*(3-2*t));
+      // Settle the type only. Never move the visitor's scroll position.
+      if(value!==base&&motionEnabled())settle=setTimeout(()=>move(Math.round(value)),160);
+    }
+
+    function measure(){
+      pitch=words[0].offsetHeight*1.03;
+      // On very short screens or at large text zoom, keep every step
+      // reachable by button without pinning content below the viewport.
+      const fits=stage.offsetHeight<=window.innerHeight+1;
+      section.classList.toggle('has-wheel-scroll',fits);
+      travel=fits?section.offsetHeight-stage.offsetHeight:0;
+      clearTimeout(settle);
+      move(travel?clamp(-section.getBoundingClientRect().top/travel)*last:Math.max(0,active),true);
+    }
+
+    function select(i){
+      clearTimeout(settle);
+      if(!travel){move(i);return;}
+      const top=scrollY+section.getBoundingClientRect().top+travel*i/last;
+      if(Math.abs(scrollY-top)<1)move(i);
+      else window.scrollTo({top,behavior:motionEnabled()?'smooth':'instant'});
+    }
+
+    [words,track].forEach(group=>group.forEach((button,i)=>{
+      button.addEventListener('click',()=>select(i));
+      button.addEventListener('keydown',event=>{
+        const targets={ArrowDown:i+1,ArrowRight:i+1,ArrowUp:i-1,ArrowLeft:i-1,Home:0,End:last};
+        if(!(event.key in targets))return;
+        event.preventDefault();
+        const j=Math.min(last,Math.max(0,targets[event.key]));
+        group[j].focus({preventScroll:true});
+        select(j);
+      });
+    }));
+    window.addEventListener('ng:motion-preference',()=>{
+      clearTimeout(settle);
+      panels.forEach(panel=>panel.getAnimations({subtree:true}).forEach(a=>a.cancel()));
+      measure();
+    });
+    measure();
+    window.addEventListener('scroll',scrollStep,{passive:true});
+    window.addEventListener('load',measure,{once:true});
+    const observer=new ResizeObserver(measure);
+    observer.observe(wheel);
+    observer.observe(stage);
+  }
+  initProcess(P.process);
   $('#more-stories')?.addEventListener('click', event => {
     const remaining = $$('#case-grid .case-card[hidden]');
     remaining.forEach(card => { card.hidden = false; });

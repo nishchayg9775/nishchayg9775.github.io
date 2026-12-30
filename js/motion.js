@@ -205,9 +205,21 @@
     });
   }
 
+  function processReveal(){
+    const section=$('#process');
+    if(!section)return;
+    const intro=gsap.timeline({scrollTrigger:{
+      id:'ng-process-intro',trigger:section,start:'top 87%',end:'top 12%',scrub:.28
+    }});
+    intro.from('#process-title',{y:18,opacity:0,duration:.45,ease:'power2.out'})
+      .from('.process-wheel',{yPercent:8,rotationX:-14,opacity:.25,duration:1,ease:'power3.out'},0)
+      .from('.process-dial',{scaleY:0,duration:.65,ease:'power2.out'},.12)
+      .from('.process-details',{y:24,opacity:0,duration:.65,ease:'power2.out'},.22);
+  }
+
   function colorFlow(){
-    // The archive hands over to a blue toolkit chapter, matching the reference's light-to-dark beat.
-    const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#F7FAFF'],['.process','#F7FAFF'],['.experience','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
+    // Toolkit, Type Wheel and Contact share the same animated page background.
+    const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#F7FAFF'],['.process','#2457EB'],['.experience','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
     root.classList.add('motion-color-flow');remember(document.body);
     const luminance=rgb=>rgb.map(value=>{const v=value/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((total,value,i)=>total+value*[.2126,.7152,.0722][i],0);
     const palette=[['#11254B',[17,37,75]],['#61708D',[97,112,141]],['#2457EB',[36,87,235]],['#FFFFFF',[255,255,255]],['#000000',[0,0,0]]].map(([hex,rgb])=>({hex,lum:luminance(rgb)}));
@@ -300,8 +312,9 @@
         characterReveal(work,'wordsDown');characterReveal($('#decks-title'),'wordsDown');characterReveal($('.contact h2'),'wordsDown');
       }
       aboutReveal();
-      ['#process-title','#experience-title','#testimonials-title'].forEach(sel=>characterReveal($(sel),'wordsDown'));
-      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),...['#process-title','#experience-title','#testimonials-title'].map($)]);
+      processReveal();
+      ['#experience-title','#testimonials-title'].forEach(sel=>characterReveal($(sel),'wordsDown'));
+      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),...['#experience-title','#testimonials-title'].map($)]);
       $$('[data-reveal]').filter(el=>!skip.has(el)&&!played.has(el)).forEach(el=>gsap.from(el,{y:20,opacity:0,duration:1.5,ease:'expo.out',scrollTrigger:{trigger:el,start:'top bottom',once:true},onComplete:()=>played.add(el)}));
     });
     ScrollTrigger.refresh();

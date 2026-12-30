@@ -82,38 +82,33 @@ window.NG_PROFILE = {
   "process": [
     {
       "id": "process-1",
-      "kicker": "Brief",
+      "word": "Define",
       "title": "Define the action",
-      "description": "I start by asking what someone should do after seeing the ad or deck. That answer decides what goes first and what can wait.",
-      "output": "Design brief"
+      "description": "What should someone do after seeing the ad? I write that down before I decide what gets the most space."
     },
     {
       "id": "process-2",
-      "kicker": "Concepts",
+      "word": "Explore",
       "title": "Explore the hooks",
-      "description": "I sketch a few ways in. For an acquisition ad, that could mean testing a product shot against a visual metaphor with the same offer.",
-      "output": "Creative directions"
+      "description": "I sketch the same offer two ways. One leads with the product. The other gives people something unexpected to look at."
     },
     {
       "id": "process-3",
-      "kicker": "Production",
+      "word": "Build",
       "title": "Build the variants",
-      "description": "I build the chosen direction in Figma, Photoshop or Illustrator. I check how the headline, call to action and disclosures fit on a phone.",
-      "output": "Campaign artwork"
+      "description": "I lay out the headline, image and button, then open the design on my phone. That’s where I catch the tiny type."
     },
     {
       "id": "process-4",
-      "kicker": "Testing",
+      "word": "Test",
       "title": "Review the test",
-      "description": "When campaign data is available, I compare variants around the same goal. Keeping the offer and format steady makes the result easier to read.",
-      "output": "Test notes"
+      "description": "If I’m testing a headline, the offer and layout stay fixed. When the results come in, I know what changed."
     },
     {
       "id": "process-5",
-      "kicker": "Iteration",
+      "word": "Refine",
       "title": "Refine the next round",
-      "description": "I use what the test shows to plan the next round. Sometimes that means a stronger headline. Sometimes the offer itself needs a clearer explanation.",
-      "output": "Revised creative"
+      "description": "Sometimes the headline needs work. Sometimes the offer is hard to follow. I use what I learned to choose the next edit."
     }
   ],
   "skills": [
