@@ -319,24 +319,6 @@
   }));
   render(false);
   measure();
-  // The page's first motion refresh can interrupt the browser's smooth
-  // fragment jump. Resolve the entry once after the preceding sections size.
-  if (location.hash === '#experience' && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
-    const input = new AbortController();
-    const cancel = () => input.abort();
-    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
-      window.addEventListener(type, cancel, { passive: true, signal: input.signal });
-    }
-    window.addEventListener('load', async () => {
-      await document.fonts.ready;
-      requestAnimationFrame(() => {
-        if (!input.signal.aborted && location.hash === '#experience' && section.getBoundingClientRect().top > 1) {
-          section.parentElement.scrollIntoView({ behavior: 'instant', block: 'start' });
-        }
-        cancel();
-      });
-    }, { once: true });
-  }
 
   // Don't allocate the mountain buffers on page load or retain them far away.
   new IntersectionObserver(([entry]) => {

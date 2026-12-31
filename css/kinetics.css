@@ -19,6 +19,8 @@
 .kinetic-arrow-second{transform:translateY(180%)}
 .kinetic-button:hover .kinetic-arrow-first,.kinetic-button:focus-visible .kinetic-arrow-first{transform:translateY(-180%)}
 .kinetic-button:hover .kinetic-arrow-second,.kinetic-button:focus-visible .kinetic-arrow-second{transform:translateY(0)}
+/* Focusing a moved card must not scroll the whole toolkit sideways. */
+.toolkit{overflow:clip}
 .tool-stage{height:650px}
 .tool-flight{position:absolute;left:var(--x);top:var(--y);width:150px;rotate:var(--r);transform-origin:center;will-change:transform}
 .tool-flight>.tool-card{position:relative;left:auto;top:auto;width:100%;rotate:none;translate:none;will-change:transform;transition:box-shadow .2s}
@@ -31,6 +33,8 @@
 .kinetics-off .kinetic-button:hover,.kinetics-off .kinetic-button:focus-visible{transform:none}
 .kinetics-off .cursor-dot{display:none!important}
 @media(max-width:1100px){.tool-flight{width:135px}}
-@media(max-width:800px){.tool-stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:24px 18px;padding:35px 12px}.tool-flight{position:relative;left:auto;top:auto;width:auto;rotate:none;will-change:auto}.tool-flight:nth-child(3n+1){rotate:-4deg}.tool-flight:nth-child(3n+2){rotate:4deg}.tool-flight>.tool-card{position:relative;width:100%;rotate:none!important;translate:none!important;touch-action:none;will-change:auto}.cursor-dot{display:none!important}}
+/* Draggable sets touch-action inline. Reserve vertical swipes for the page. */
+.tool-flight > .tool-card, .tool-flight > .tool-card * { touch-action: pan-y pinch-zoom !important; }
+@media(max-width:800px){.tool-stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:24px 18px;padding:35px 12px}.tool-flight{position:relative;left:auto;top:auto;width:auto;rotate:none;will-change:auto}.tool-flight:nth-child(3n+1){rotate:-4deg}.tool-flight:nth-child(3n+2){rotate:4deg}.tool-flight>.tool-card{position:relative;width:100%;height:100%;rotate:none!important;translate:none!important;will-change:auto}.cursor-dot{display:none!important}}
 @media(max-width:600px){.tool-stage{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;padding:20px 4px}}
 @media(prefers-reduced-motion:reduce){.kinetic-nav-primary,.kinetic-nav-clone,.kinetic-arrow-first,.kinetic-arrow-second,.kinetic-button,.kinetic-button::before{transition:none!important}.kinetic-nav-primary,.kinetic-arrow-first{transform:none!important}.kinetic-nav-clone,.kinetic-arrow-second{visibility:hidden}.kinetic-button:hover,.kinetic-button:focus-visible{transform:none}.cursor-dot{display:none!important}}

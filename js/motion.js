@@ -231,6 +231,40 @@
       .to('.ridge-stage',{opacity:0,duration:1,ease:'sine.inOut'},0);
   }
 
+  function testimonialReveal(){
+    const grid=$('#testimonials-grid');
+    if(!visible(grid))return;
+    const stacked=matchMedia('(max-width:800px)').matches;
+    characterReveal($('#testimonials-title'),'wordsDown');
+    gsap.from('#testimonials .eyebrow',{
+      y:12,opacity:0,duration:.5,ease:'power2.out',
+      scrollTrigger:{trigger:'#testimonials .section-heading',start:'top 96%',once:true}
+    });
+
+    // Stagger the row, but let each stacked card enter on its own scroll cue.
+    grid.querySelectorAll('.quote-card').forEach((card,i)=>{
+      const delay=stacked?0:i*.11;
+      const tilt=stacked?(i%2?1.5:-1.5):(i-1)*2.5;
+      gsap.timeline({scrollTrigger:{
+        id:`ng-testimonial-${i}`,trigger:stacked?card:grid,
+        start:'top 97%',toggleActions:'play none none reset'
+      }})
+        .from(card,{
+          y:stacked?30:48,rotation:tilt,scale:.965,opacity:0,
+          duration:.72,ease:'power3.out'
+        },delay)
+        .from(card.querySelector('.quote-mark'),{
+          scale:.45,rotation:-22,opacity:0,duration:.58,ease:'back.out(2)'
+        },delay+.09)
+        .from(card.querySelector('blockquote'),{
+          y:12,opacity:0,duration:.5,ease:'power2.out'
+        },delay+.16)
+        .from(card.querySelectorAll('cite, p'),{
+          y:8,opacity:0,duration:.4,stagger:.06,ease:'power2.out'
+        },delay+.31);
+    });
+  }
+
   function colorFlow(){
     // The Type Wheel has its own fixed white surface.
     const sections=[['.hero','#F1F6FF'],['.intro','#FFFFFF'],['.services','#F1F6FF'],['.visual-archive','#FFFFFF'],['.toolkit','#2457EB'],['.work','#FFFFFF'],['.deck-spotlight','#F1F6FF'],['.about','#F7FAFF'],['.ridge-journey','#FFFFFF'],['.education-row','#FFFFFF'],['.testimonials','#EDF3FF'],['.clients','#FFFFFF'],['.contact','#2457EB'],['.footer','#F1F6FF']];
@@ -328,8 +362,8 @@
       aboutReveal();
       processReveal();
       ridgeReveal();
-      characterReveal($('#testimonials-title'),'wordsDown');
-      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading'),$('#testimonials-title')]);
+      testimonialReveal();
+      const skip=new Set([$('.intro-statement'),$('.intro-copy'),work,$('.contact h2'),...$$('.section-heading, #testimonials-grid .quote-card'),$('#testimonials-title')]);
       $$('[data-reveal]').filter(el=>!skip.has(el)&&!played.has(el)).forEach(el=>gsap.from(el,{y:20,opacity:0,duration:1.5,ease:'expo.out',scrollTrigger:{trigger:el,start:'top bottom',once:true},onComplete:()=>played.add(el)}));
     });
     ScrollTrigger.refresh();

@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DECKS = 'decks';
 const PAYAGENCY = 'decks-transforming-fintech-partnerships-beyond-payments-1';
 
-function createHarness(initialHash = '#work') {
+function createHarness(initialHash = '', initialState = null) {
   const listeners = new Map();
   const queuedClose = [];
   let document;
@@ -139,12 +139,19 @@ function createHarness(initialHash = '#work') {
   }
   const location = { hash: initialHash, pathname: '/', search: '' };
   const history = {
-    state: null, calls: [],
-    pushState(state, _, url) { this.write('push', state, url); },
+    state: initialState, calls: [], past: [],
+    get length() { return this.past.length + 1; },
+    pushState(state, _, url) { this.past.push(this.state); this.write('push', state, url); },
+    back() {
+      assert.ok(this.past.length);
+      this.state = this.past.pop();
+      for (const fn of listeners.get('popstate') || []) fn({ type: 'popstate' });
+    },
     replaceState(state, _, url) { this.write('replace', state, url); },
     write(method, state, url) {
       this.state = state;
       this.calls.push({ method, url });
+      if (url === undefined) return;
       const parsed = new URL(url, 'https://portfolio.test' + location.pathname + location.search + location.hash);
       location.hash = parsed.hash;
       location.pathname = parsed.pathname;
@@ -298,7 +305,7 @@ test('reported cards open the correct complete PayAgency deck and MATCH POINT sp
   assert.equal(h.pageSelect.children.length, 8);
 });
 
-test('collection changes reset page/options/counter/hash together and preserve project details', () => {
+test('collection changes reset page/options/counter/history together and preserve project details', () => {
   const h = createHarness();
   const project = h.projects.find(project => project.id === DECKS);
   const collections = expectedCollections(h, project);
@@ -310,14 +317,16 @@ test('collection changes reset page/options/counter/hash together and preserve p
   h.choose(h.collectionSelect, 1);
   assertFrame(h, collections[1].pages[0], 0, collections[1].pages.length);
   assert.ok(h.counter.textContent.startsWith(collections[1].title + ' · '));
-  assert.equal(h.location.hash, '#case/decks/2');
+  assert.equal(h.location.hash, '');
+  assert.equal(h.history.state.ngViewer, '#case/decks/2');
   assert.equal(h.history.calls.at(-1).method, 'replace');
   assert.equal(h.details.hidden, false);
   assert.equal(h.info.getAttribute('aria-expanded'), 'true');
   h.choose(h.pageSelect, 2);
   h.choose(h.collectionSelect, 0);
   assertFrame(h, collections[0].pages[0], 0, collections[0].pages.length);
-  assert.equal(h.location.hash, '#case/decks');
+  assert.equal(h.location.hash, '');
+  assert.equal(h.history.state.ngViewer, '#case/decks');
 });
 
 test('singleton archive pieces and product-poster collections disable both page arrows', () => {
@@ -343,7 +352,8 @@ test('every valid collection hash resolves its first canonical page, including i
   const decks = h.projects.find(project => project.id === DECKS);
   assert.equal(h.image.src, expectedCollections(h, decks)[1].pages[0][0]);
   h.close();
-  assert.equal(h.location.hash, '#work');
+  assert.equal(h.location.hash, '');
+  assert.equal(h.history.state.ngViewer, undefined);
   for (const project of h.projects) {
     for (const [index, collection] of expectedCollections(h, project).entries()) {
       const hash = `#case/${encodeURIComponent(project.id)}/${index + 1}`;
@@ -351,12 +361,99 @@ test('every valid collection hash resolves its first canonical page, including i
       assert.equal(h.dialog.open, true);
       assert.equal(h.image.src, collection.pages[0][0]);
       assert.equal(h.collectionSelect.value, String(index));
-      assert.equal(h.location.hash, hash);
+      assert.equal(h.location.hash, '');
+      assert.equal(h.history.state.ngViewer, hash);
       h.close();
     }
   }
   h.route('#g/' + h.items[0].id);
   assert.equal(h.image.src, h.items[0].cover[0]);
+});
+
+test('viewer navigation keeps the URL clean and restores the collection on Forward', () => {
+  const h = createHarness();
+  h.location.search = '?ref=portfolio';
+  const previous = { ngSection: 'work' };
+  h.history.state = previous;
+  h.api.openCase(DECKS);
+  assert.equal(h.history.calls.at(-1).method, 'push');
+  h.choose(h.collectionSelect, 1);
+  const opened = h.history.state;
+  assert.equal(opened.ngViewer, '#case/decks/2');
+  assert.equal(h.location.hash, '');
+  h.history.state = previous;
+  h.route('', 'popstate');
+  assert.equal(h.dialog.open, false);
+  h.history.state = opened;
+  h.route('', 'popstate');
+  assert.equal(h.dialog.open, true);
+  assert.equal(h.collectionSelect.value, '1');
+  h.close();
+  assert.equal(h.history.state.ngSection, 'work');
+  h.api.openGallery(h.items[0].id);
+  assert.equal(h.history.state.ngViewer, '#g/' + h.items[0].id);
+  h.close();
+  assert.ok(h.history.calls.every(call => call.url === '/?ref=portfolio'));
+});
+
+test('closing an in-page viewer consumes its own entry without backing out of shared links', () => {
+  const parent = { ngSection: 'work', ngWork: 'decks' };
+  const h = createHarness('', parent);
+  for (let i = 0; i < 3; i++) {
+    h.api.openCase(DECKS);
+    h.choose(h.collectionSelect, 1);
+    assert.equal(h.history.length, 2);
+    h.click(h.closeButton);
+    assert.equal(h.history.length, 1);
+    assert.equal(h.history.state, parent);
+    assert.equal(h.dialog.open, false);
+  }
+  const shared = createHarness('#case/decks/2');
+  shared.history.past.push({ external: true });
+  shared.close();
+  assert.equal(shared.history.length, 2);
+  assert.equal(shared.history.state.ngViewer, undefined);
+  assert.equal(shared.history.state.external, undefined);
+});
+
+test('keyboard focus stays in the viewer when the last or first page disables a button', () => {
+  const h = createHarness();
+  h.api.openCase(DECKS);
+  const last = h.pageSelect.children.length - 1;
+  h.choose(h.pageSelect, last - 1);
+  h.next.focus();
+  h.click(h.next);
+  assert.equal(h.document.activeElement, h.previous);
+  h.key('ArrowLeft', h.document.activeElement);
+  assert.equal(h.pageSelect.value, String(last - 1));
+  h.choose(h.pageSelect, 1);
+  h.previous.focus();
+  h.click(h.previous);
+  assert.equal(h.document.activeElement, h.next);
+  h.key('ArrowRight', h.document.activeElement);
+  assert.equal(h.pageSelect.value, '1');
+});
+
+test('archive filter and show-more survive reload and history traversal with a clean URL', () => {
+  const h = createHarness('', { ngWork: 'gallery' });
+  const filter = h.find('#gallery-filters').children.find(button => button.dataset.galleryCategory === 'decks');
+  h.click(h.find('#gallery-more'));
+  const expanded = h.history.state;
+  h.click(filter);
+  const filtered = h.history.state;
+  assert.equal(filtered.ngWork, 'gallery');
+  assert.equal(h.location.hash, '');
+  const reloaded = createHarness('', filtered);
+  assert.equal(reloaded.find('#gallery-count').textContent, '5 of 5 pieces');
+  assert.equal(reloaded.find('#gallery-more').hidden, true);
+  reloaded.history.state = expanded;
+  reloaded.route('', 'popstate');
+  assert.equal(reloaded.find('#gallery-grid').children.length, 36);
+  assert.equal(reloaded.find('#gallery-more').hidden, false);
+  reloaded.history.state = filtered;
+  reloaded.route('', 'popstate');
+  assert.equal(reloaded.find('#gallery-grid').children.length, 5);
+  assert.equal(reloaded.history.calls.length, 0);
 });
 
 test('same-route hash/popstate notifications preserve page; another collection resets it', () => {

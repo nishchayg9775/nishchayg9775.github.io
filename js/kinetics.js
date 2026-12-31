@@ -62,9 +62,15 @@
     const stage = document.getElementById('tool-stage');
     const shell = card.parentElement;
     const w = card.offsetWidth, h = card.offsetHeight;
-    // The reference lets cards extend half a card outside the desk.
-    return { minX:-shell.offsetLeft-w/2, maxX:stage.clientWidth-shell.offsetLeft,
-      minY:-shell.offsetTop-h/2, maxY:stage.clientHeight+1.5*w-1.5*h-shell.offsetTop };
+    // Keep the compact grid usable edge to edge. On a wide desk, allow
+    // half a card of overhang on the sides, away from the reset control.
+    const overhang = innerWidth > 800 ? w / 2 : 0;
+    return {
+      minX: -shell.offsetLeft - overhang,
+      maxX: stage.clientWidth - shell.offsetLeft - w + overhang,
+      minY: -shell.offsetTop,
+      maxY: stage.clientHeight - shell.offsetTop - h
+    };
   }
 
   function syncDrag() {

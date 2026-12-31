@@ -19,7 +19,6 @@
   let filteredItems = items;
   let viewer = null;
   let returnFocus = null;
-  let lastSectionHash = /^(#g\/|#case\/)/.test(location.hash) ? '#work' : location.hash;
   let previousOverflow = null;
   let touchStart = null;
   let frameRequest = 0;
@@ -100,10 +99,20 @@
     doc.dispatchEvent(new CustomEvent('ng:gallery-render', { detail: { category: activeCategory, shown, total: filteredItems.length } }));
   }
 
-  function selectCategory(category) {
+  function rememberArchive() {
+    const ngArchive = { category: activeCategory, limit: visibleLimit };
+    history.replaceState({ ...history.state, ngArchive }, '');
+  }
+
+  function restoreArchive() {
+    const { category = 'all', limit = PAGE_SIZE } = history.state?.ngArchive || {};
+    if (!grid?.children.length || category !== activeCategory || limit !== visibleLimit) selectCategory(category, limit);
+  }
+
+  function selectCategory(category, limit = PAGE_SIZE) {
     if (category !== 'all' && !Object.hasOwn(categoryNames, category)) return;
     activeCategory = category;
-    visibleLimit = PAGE_SIZE;
+    visibleLimit = limit;
     filteredItems = category === 'all' ? items : items.filter(item => item.cat === category);
     filters?.querySelectorAll('[data-gallery-category]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.galleryCategory === category));
@@ -127,7 +136,10 @@
       const badge = make('span', 'ng-gallery-filter__count', total);
       badge.setAttribute('aria-hidden', 'true');
       button.append(badge);
-      button.addEventListener('click', () => selectCategory(id));
+      button.addEventListener('click', () => {
+        selectCategory(id);
+        rememberArchive();
+      });
       fragment.append(button);
     });
     filters.replaceChildren(fragment);
@@ -141,10 +153,12 @@
     const previousCount = grid?.children.length || 0;
     visibleLimit += PAGE_SIZE;
     renderGallery(true);
+    rememberArchive();
     // Focus the first newly revealed piece so keyboard users do not skip it.
     grid?.children[previousCount]?.querySelector('button')?.focus({ preventScroll: true });
   });
-  renderGallery();
+  restoreArchive();
+  window.addEventListener('popstate', restoreArchive);
 
   const dialog = make('dialog', 'portfolio-dialog');
   dialog.id = 'portfolio-dialog';
@@ -182,6 +196,7 @@
   const loading = make('p', 'portfolio-dialog__loading', 'Loading image…');
   loading.setAttribute('role', 'status');
   const image = make('img', 'portfolio-dialog__image');
+  image.alt = '';
   image.decoding = 'async';
   image.draggable = false;
   media.append(image, loading);
@@ -228,14 +243,23 @@
     previousOverflow = null;
     doc.dispatchEvent(new CustomEvent('ng:viewer-close'));
   }
-  function writeViewerHash(replace = false) {
+  // The route belongs to the history entry, not the address bar.
+  function setViewerRoute(route, replace = false) {
+    const state = { ...history.state };
+    if (route) {
+      state.ngViewer = route;
+      if (!replace) state.ngViewerPushed = true;
+    } else {
+      delete state.ngViewer;
+      delete state.ngViewerPushed;
+    }
+    history[replace ? 'replaceState' : 'pushState'](state, '', location.pathname + location.search);
+  }
+  function saveViewer(replace = false) {
     if (!viewer) return;
     const collection = viewer.mode === 'case' && viewer.collectionIndex > 0 ? `/${viewer.collectionIndex + 1}` : '';
-    const hash = `#${viewer.mode === 'case' ? 'case' : 'g'}/${encodeURIComponent(viewer.item.id)}${collection}`;
-    if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](history.state, '', hash);
-  }
-  function restoreHash() {
-    if (/^#(g|case)\//.test(location.hash)) history.replaceState(history.state, '', `${location.pathname}${location.search}${lastSectionHash}`);
+    const route = `#${viewer.mode === 'case' ? 'case' : 'g'}/${encodeURIComponent(viewer.item.id)}${collection}`;
+    if (history.state?.ngViewer !== route) setViewerRoute(route, replace || !!history.state?.ngViewer);
   }
 
   function fillDetails() {
@@ -312,8 +336,12 @@
     image.src = src;
     if (image.complete && image.naturalWidth) image.onload();
     select.value = String(viewer.page);
+    // A disabled button loses focus and stops receiving the reverse arrow key.
+    const focused = doc.activeElement;
     previous.disabled = viewer.page === 0;
     next.disabled = viewer.page === viewer.pages.length - 1;
+    if (focused === previous && previous.disabled && !next.disabled) next.focus({ preventScroll: true });
+    if (focused === next && next.disabled && !previous.disabled) previous.focus({ preventScroll: true });
     pageTotal.textContent = `/ ${String(viewer.pages.length).padStart(2, '0')}`;
     position.textContent = `${viewer.collections.length > 1 ? `${collection.title} · ` : ''}${viewer.pages.length > 1 ? `Page ${viewer.page + 1} of ${viewer.pages.length}` : 'Full artwork'}`;
     // Only warm the adjacent full-resolution image, not the entire collection.
@@ -357,12 +385,11 @@
     details.scrollTop = 0;
   }
 
-  function openViewer(mode, id, fromHash = false, collectionIndex = 0) {
+  function openViewer(mode, id, fromHistory = false, collectionIndex = 0) {
     const item = (mode === 'case' ? projectById : galleryById).get(id);
     if (!item || !collectionsFor(item, mode)[collectionIndex]?.pages.length) return false;
     if (!viewer) {
       returnFocus = doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
-      if (!/^(#g\/|#case\/)/.test(location.hash)) lastSectionHash = location.hash;
     }
     viewer = { mode, item, collections: [], collectionIndex, pages: [], page: 0 };
     details.hidden = true;
@@ -371,12 +398,12 @@
     updateEntry(item, collectionIndex);
     lockBody();
     if (!dialog.open) dialog.showModal();
-    if (!fromHash) writeViewerHash();
+    if (!fromHistory) saveViewer();
     close.focus({ preventScroll: true });
     return true;
   }
 
-  function finishClose(updateHash = true) {
+  function finishClose(updateHistory = true) {
     if (!viewer && !dialog.open) return;
     viewer = null;
     image.onload = null;
@@ -384,7 +411,11 @@
     image.removeAttribute('src');
     if (dialog.open) dialog.close();
     unlockBody();
-    if (updateHash) restoreHash();
+    if (updateHistory && history.state?.ngViewer) {
+      // Consume only entries opened here. A shared link has no in-page parent.
+      if (history.state.ngViewerPushed && history.length > 1) history.back();
+      else setViewerRoute(null, true);
+    }
     const target = returnFocus;
     returnFocus = null;
     if (target?.isConnected) target.focus({ preventScroll: true });
@@ -411,7 +442,7 @@
   });
   collectionSelect.addEventListener('change', () => {
     selectCollection(Number(collectionSelect.value));
-    writeViewerHash(true);
+    saveViewer(true);
   });
   infoButton.addEventListener('click', () => {
     const expanded = infoButton.getAttribute('aria-expanded') !== 'true';
@@ -453,7 +484,10 @@
   });
 
   function readRoute() {
-    const match = location.hash.match(/^#(g|case)\/([^/]+)(?:\/(\d+))?$/);
+    // Accept previously shared links, then use the clean URL for this entry too.
+    const route = location.hash || history.state?.ngViewer || '';
+    if (/^#(g|case)\//.test(location.hash)) setViewerRoute(route, true);
+    const match = route.match(/^#(g|case)\/([^/]+)(?:\/(\d+))?$/);
     if (match) {
       let id;
       try { id = decodeURIComponent(match[2]); }
@@ -468,7 +502,6 @@
       // Invalid deep links must not leave a different piece open under this URL.
       if (!openViewer(mode, id, true, collectionIndex) && viewer) finishClose(false);
     } else {
-      lastSectionHash = location.hash;
       if (viewer) finishClose(false);
     }
   }

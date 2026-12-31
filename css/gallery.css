@@ -112,6 +112,21 @@
  .portfolio-dialog__nav{width:40px;height:40px;font-size:22px}
 }
 @media (max-width:359px){#gallery-grid{grid-template-columns:minmax(0,1fr)}}
+/* Leave room for artwork when a phone is turned sideways. */
+@media (orientation:landscape) and (max-height:520px) {
+ .portfolio-dialog__header { min-height:0; padding:7px 14px; gap:12px; align-items:center; }
+ .portfolio-dialog__heading { display:flex; align-items:center; gap:12px; }
+ .portfolio-dialog__title { font-size:14px; overflow-wrap:anywhere; }
+ .portfolio-dialog__eyebrow, .portfolio-dialog__collection-control > span, .portfolio-dialog__hint { display:none; }
+ .portfolio-dialog__collection-control { grid-template-columns:minmax(0,1fr); flex:0 0 44%; margin:0; }
+ .portfolio-dialog__collection-select { min-height:40px; font-size:12px; padding:5px; }
+ .portfolio-dialog__actions { flex-direction:row; align-items:center; gap:9px; }
+ .portfolio-dialog__details-button, .portfolio-dialog__close { min-height:40px; padding:5px 10px; font-size:12px; }
+ .portfolio-dialog__close > span:first-child { display:none; }
+ .portfolio-dialog__media { padding:6px 12px; }
+ .portfolio-dialog__footer { grid-template-columns:1fr; min-height:0; padding:6px 12px; }
+ .portfolio-dialog__position { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
 @media (prefers-reduced-motion:reduce){
  .ng-gallery-filter,.ng-gallery-card__image,.ng-gallery-card__view,#gallery-more,.portfolio-dialog button{transition:none!important}
  .ng-gallery-card:hover .ng-gallery-card__image{transform:none}

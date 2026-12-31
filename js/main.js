@@ -113,7 +113,7 @@
   phoneArchive.addEventListener('change', placeArchiveInserts);
   tabletArchive.addEventListener('change', placeArchiveInserts);
 
-  const toolPositions=[[4,5,-12],[29,5,9],[54,8,-8],[20,35,13],[48,35,-10],[77,38,12],[3,65,-7],[35,67,15],[65,65,-14],[79,6,10]];
+  const toolPositions=[[4,5,-12],[29,5,9],[54,5,-8],[20,35,13],[48,38,-10],[77,38,12],[3,65,-7],[35,67,15],[65,67,-14],[79,6,10]];
   const toolColors=[['#EAF3FF','#2457EB'],['#FFF3E7','#2457EB'],['#F6F7FC','#2457EB'],['#E8F6ED','#2457EB'],['#F2F4F8','#2457EB'],['#FFF1F0','#2457EB'],['#E8F5F0','#2457EB'],['#EDF7FF','#2457EB'],['#FAF1E8','#2457EB'],['#ECF4FF','#2457EB']];
   const toolLogos={'Adobe Photoshop':'assets/tools/photoshop.svg','Adobe Illustrator':'assets/tools/illustrator.svg','Figma':'assets/tools/figma.svg','CorelDRAW':'assets/tools/coreldraw.svg','Midjourney':'assets/tools/midjourney.svg','Adobe Firefly':'assets/tools/firefly.png','ChatGPT':'assets/tools/chatgpt.svg','Canva':'assets/tools/canva.svg','Claude':'assets/tools/claude.svg','Meta':'assets/tools/meta.svg'};
   const tools=P.tools||[{name:'Adobe Photoshop',short:'Ps'},{name:'Adobe Illustrator',short:'Ai'},{name:'Figma',short:'Fg'},{name:'CorelDRAW',short:'Cd'},{name:'Midjourney',short:'Mj'},{name:'Adobe Firefly',short:'Fi'},{name:'ChatGPT',short:'GPT'},{name:'Canva',short:'Ca'},{name:'Claude',short:'Cl'},{name:'Meta',short:'M'}];
@@ -272,19 +272,29 @@
     observer.observe(stage);
   }
   initProcess(P.process);
-  $('#more-stories')?.addEventListener('click', event => {
-    const remaining = $$('#case-grid .case-card[hidden]');
-    remaining.forEach(card => { card.hidden = false; });
-    event.currentTarget.hidden = true;
-    remaining[0]?.querySelector('.case-button')?.focus();
+  const moreStories=$('#more-stories');
+  const extraStories=$$('#case-grid .case-card[hidden]');
+  function expandStories(expanded){
+    if(!moreStories||moreStories.hidden===expanded)return;
+    extraStories.forEach(card=>{card.hidden=!expanded;});
+    moreStories.hidden=expanded;
     scheduleRefresh();
+  }
+  moreStories?.addEventListener('click',()=>{
+    expandStories(true);
+    history.replaceState({...history.state,ngAllStories:true},'');
+    extraStories[0]?.querySelector('.case-button')?.focus();
   });
 
-  function selectWork(name,{focus=false,scroll=false}={}){
+  function selectWork(name,{focus=false,restore=false}={}){
     const tabs=$$('[data-work-tab]');const selected=tabs.find(t=>t.dataset.workTab===name);if(!selected)return;
+    if(!restore)history.replaceState({...history.state,ngWork:name},'');
+    if(selected.getAttribute('aria-selected')==='true'){
+      if(focus)selected.focus();
+      return;
+    }
     tabs.forEach(t=>{const active=t===selected;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!active;});
     if(focus)selected.focus();
-    if(scroll)document.getElementById(selected.getAttribute('aria-controls')).scrollIntoView({behavior:'instant',block:'start'});
     scheduleRefresh();
   }
   // Keep the archive action above moving cards while the title stays behind them.
@@ -323,15 +333,79 @@
     tab.addEventListener('click',()=>selectWork(tab.dataset.workTab));
     tab.addEventListener('keydown',e=>{const tabs=$$('[data-work-tab]'),i=tabs.indexOf(tab);let target;if(e.key==='ArrowRight')target=(i+1)%tabs.length;else if(e.key==='ArrowLeft')target=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')target=0;else if(e.key==='End')target=tabs.length-1;else return;e.preventDefault();selectWork(tabs[target].dataset.workTab,{focus:true});});
   });
-  $$('[data-show-archive]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();closeMenu();selectWork('gallery',{scroll:true});$('#gallery').focus({preventScroll:true});history.replaceState(null,'','#gallery');}));
-  if(location.hash==='#gallery')selectWork('gallery');
-  window.addEventListener('hashchange',()=>{if(location.hash==='#gallery')selectWork('gallery',{scroll:true});});
   document.addEventListener('ng:gallery-render',scheduleRefresh);
 
   const menuButton=$('.menu-toggle'),menu=$('#mobile-menu');let menuLastFocus;
   function closeMenu(){if(menu.hidden)return;menu.hidden=true;document.body.classList.remove('menu-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','Open navigation');}
   menuButton.addEventListener('click',()=>{const open=menu.hidden;if(open){menuLastFocus=document.activeElement;menu.hidden=false;document.body.classList.add('menu-open');menuButton.setAttribute('aria-expanded','true');menuButton.setAttribute('aria-label','Close navigation');menu.querySelector('a').focus();}else{closeMenu();menuButton.focus();}});
-  menu.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;closeMenu();if(a.hasAttribute('data-show-archive'))return;const target=document.getElementById(a.hash.slice(1));if(target){if(!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true});}});
+  // Keep real anchors for keyboard use, copied links and no-script navigation.
+  function sectionTarget(hash){
+    if(!hash || hash.startsWith('#case/') || hash.startsWith('#g/'))return null;
+    let id;
+    try { id=decodeURIComponent(hash.slice(1)); } catch { return null; }
+    return document.getElementById(id==='portfolio'?'gallery':id);
+  }
+  function visitSection(target,behavior){
+    closeMenu();
+    if(target.id==='gallery'&&target.hidden){
+      selectWork('gallery');
+      // Finish the panel's layout refresh before starting the scroll.
+      clearTimeout(refreshTimer);
+      window.ScrollTrigger?.refresh();
+    }
+    if(target.tabIndex<0&&!target.hasAttribute('tabindex'))target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({behavior,block:'start'});
+  }
+  function recordSection(target,replace){
+    const state={...history.state,ngSection:target.id};
+    delete state.ngViewer;
+    delete state.ngViewerPushed;
+    history[replace?'replaceState':'pushState'](state,'',location.pathname+location.search);
+  }
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest('a[href^="#"]');
+    if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
+    const target=sectionTarget(link.hash);
+    if(!target)return;
+    event.preventDefault();
+    recordSection(target,history.state?.ngSection===target.id);
+    visitSection(target,motionEnabled()?'smooth':'instant');
+  });
+
+  // Resolve incoming bookmarks after fonts and scroll-driven sections have sized.
+  const initialSection=sectionTarget(location.hash);
+  if(initialSection){
+    recordSection(initialSection,true);
+    if(initialSection.id==='gallery')selectWork('gallery');
+    const input=new AbortController();
+    for(const type of ['wheel','touchstart','keydown','pointerdown']){
+      window.addEventListener(type,()=>input.abort(),{passive:true,signal:input.signal});
+    }
+    window.addEventListener('load',async()=>{
+      await document.fonts.ready;
+      requestAnimationFrame(()=>{
+        if(!input.signal.aborted&&history.state?.ngSection===initialSection.id)visitSection(initialSection,'instant');
+        input.abort();
+      });
+    },{once:true});
+  }
+  window.addEventListener('hashchange',()=>{
+    const target=sectionTarget(location.hash);
+    if(!target)return;
+    recordSection(target,true);
+    visitSection(target,'instant');
+  });
+  // Restore the layout before the browser restores its saved scroll offset.
+  function restoreWork(){
+    if(location.hash)return;
+    const state=history.state;
+    expandStories(!!state?.ngAllStories);
+    selectWork(state?.ngWork||'stories',{restore:true});
+  }
+  window.addEventListener('popstate',restoreWork);
+  restoreWork();
   document.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='Escape'){closeMenu();(menuLastFocus||menuButton).focus();}if(e.key==='Tab'){const links=[...menu.querySelectorAll('a')],first=links[0],last=links.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();menuButton.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();menuButton.focus();}else if(document.activeElement===menuButton){e.preventDefault();(e.shiftKey?last:first).focus();}}});
   matchMedia('(min-width:601px)').addEventListener('change',e=>{if(e.matches)closeMenu();});
 
